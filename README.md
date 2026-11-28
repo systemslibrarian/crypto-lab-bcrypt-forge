@@ -2,12 +2,12 @@
 
 ## What It Is
 
-bcrypt is a password hashing function designed by Niels Provos and David Mazières (1999), built on the Blowfish cipher with a deliberately slow and adaptive cost factor. Its "cost" is literally an exponent: after one salted key expansion, Eksblowfish runs 2^cost iterations with two key expansions each. Cost 6 runs 64 iterations and makes 129 expansion calls. Cost 7 runs 128 iterations and makes 257 calls. [Original key schedule](https://www.usenix.org/legacy/events/usenix99/provos/provos_html/node4.html). It is one of the most widely deployed password hashing schemes in production systems: the default in Rails and PHP, a common choice in Node.js, and the default password hash on OpenBSD, where it originated. On Linux, bcrypt (`$2b$`) is supported through libxcrypt but is *not* the `/etc/shadow` default — most distributions use SHA-512-crypt (`$6$`), and Debian 11+, Ubuntu 22.04+, and Fedora 35+ default to yescrypt (`$y$`). Its adaptive cost factor allows security to be maintained as hardware improves without changing the stored hash format. The security model is one-way: hashes cannot be reversed, only verified.
+bcrypt is a password hashing function designed by Niels Provos and David Mazières (1999), built on the Blowfish cipher with a deliberately slow and adaptive cost factor. Its "cost" is literally an exponent: after one salted key expansion, Eksblowfish runs 2^cost iterations with two key expansions each. Cost 6 runs 64 iterations and makes 129 expansion calls. Cost 7 runs 128 iterations and makes 257 calls. [Original key schedule](https://www.usenix.org/legacy/events/usenix99/provos/provos_html/node4.html). It is a widely deployed password hashing scheme: Rails' `has_secure_password` depends on bcrypt, PHP's `PASSWORD_DEFAULT` currently aliases bcrypt, Node.js applications commonly use `bcrypt` or `bcryptjs`, and OpenBSD uses bcrypt as its default password hash. On Linux, bcrypt (`$2b$`) is supported through libxcrypt but is *not* the `/etc/shadow` default — most distributions use SHA-512-crypt (`$6$`), and Debian 11+, Ubuntu 22.04+, and Fedora 35+ default to yescrypt (`$y$`). Its adaptive cost factor allows security to be maintained as hardware improves without changing the stored hash format. The security model is one-way: hashes cannot be reversed, only verified.
 
 ## When to Use It
 
 - ✅ Storing user passwords in any web application
-- ✅ When your stack defaults to bcrypt (Rails, PHP, Node.js)
+- ✅ When an existing stack already depends on bcrypt (for example, Rails `has_secure_password` or PHP's current `PASSWORD_DEFAULT`)
 - ✅ When FIPS compliance is not required and Argon2 is not available
 - ✅ Migrating away from plaintext, MD5, or raw SHA passwords
 - ❌ Do not use for general-purpose data encryption (use AES-256-GCM)
@@ -42,7 +42,7 @@ Every hash is **real, computed in your browser** — never simulated, and no pro
 
 ## Real-World Usage
 
-- Ruby on Rails `has_secure_password` uses bcrypt by default.
+- Ruby on Rails `has_secure_password` depends on bcrypt.
 - PHP's `password_hash()` defaults to the bcrypt algorithm.
 - Node.js applications widely use the `bcrypt` / `bcryptjs` libraries for credential storage.
 - OpenBSD uses bcrypt as its default password hash — the scheme was designed there (Provos & Mazières, USENIX 1999).

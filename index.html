@@ -325,7 +325,7 @@
 
         <div class="callout">
           <div class="callout__title">Why This Matters</div>
-          bcrypt is the most widely deployed password hashing scheme in production systems.
+          bcrypt is a widely deployed password hashing scheme in production systems.
           Understanding its structure — that “cost” means a power-of-two iteration count, with two
           expansions per iteration, and that this bcryptjs path accepts only the first 72 UTF-8 bytes — helps developers store, verify, and migrate passwords
           safely, and choose a cost that is slow for attackers yet fast enough for login.
@@ -501,9 +501,9 @@
 
         <!-- Panel B: Timing attack visualizer -->
         <section class="panel-section" aria-labelledby="p4b-heading">
-          <h3 id="p4b-heading" class="section-title">Timing Leak: This Is Why You Never Compare Hashes With <code>===</code></h3>
+          <h3 id="p4b-heading" class="section-title">Timing Leak: Avoid Early-Exit Secret Comparisons</h3>
           <p style="color: var(--color-text-2); font-size: 0.875rem; margin-bottom: var(--space-3);">
-            A naive <code>===</code> comparison returns as soon as it hits the first mismatched byte, so it runs
+            The naive byte-by-byte loop measured below returns as soon as it hits the first mismatched byte, so it runs
             <em>longer</em> the more leading bytes an attacker guesses correctly. That duration is a leak.
             <code>bcrypt.compare()</code> checks every byte regardless, so its time reveals nothing.
           </p>
@@ -533,7 +533,7 @@
           <div class="two-col" style="margin-top: var(--space-4);">
             <div>
               <h4 style="font-size: 0.875rem; font-weight: 700; color: var(--color-invalid-text); margin-bottom: var(--space-2);">
-                Naive === (variable timing)
+                Naive early-exit loop (variable timing)
               </h4>
               <div id="p4-naive-chart" class="timing-chart" aria-label="Naive comparison timings"></div>
             </div>
@@ -590,6 +590,8 @@
           <h3 id="p5-live-heading" class="section-title">Live Timing: bcrypt vs PBKDF2</h3>
           <p style="color: var(--color-text-2); font-size: 0.875rem; margin-bottom: var(--space-4);">
             Hash the same password with bcrypt (cost 12) and PBKDF2 (100,000 rounds via WebCrypto).
+            The PBKDF2 count is a demonstration workload, not current production guidance; OWASP's
+            November 2026 guidance lists 600,000 iterations for PBKDF2-HMAC-SHA-256.
           </p>
           <div class="callout callout--warning">
             <div class="callout__title">Read this before you read the numbers</div>

@@ -752,7 +752,7 @@ function runHistogram(naiveChart: HTMLElement, bcryptChart: HTMLElement, statsEl
     statsEl.innerHTML =
       `<div class="status-display">` +
       `<strong>Real measurement (${TRIALS.toLocaleString()} trials each, mean µs/compare):</strong><br>` +
-      `Naive === leaks <span style="color: var(--color-invalid-text);">${leak >= 0 ? '+' : ''}${leak.toFixed(3)} µs</span> ` +
+      `Naive early-exit loop differs by <span style="color: var(--color-invalid-text);">${leak >= 0 ? '+' : ''}${leak.toFixed(3)} µs</span> ` +
       `between a byte-0 mismatch and a byte-59 mismatch — a small but real signal an attacker can average out over many requests.<br>` +
       `Constant-time gap: <span style="color: var(--color-valid-text);">${ctGap.toFixed(3)} µs</span> (noise; no dependence on match length).<br>` +
       `<span style="font-size: 0.8125rem; color: var(--color-text-3);">` +
@@ -835,12 +835,12 @@ const algorithms: AlgorithmRow[] = [
   },
   {
     name: 'PBKDF2', year: 2000, adaptive: true, memoryHard: false, gpuResistant: false,
-    status: '⚠️ FIPS only', statusClass: 'color: var(--color-warning-text)',
-    description: 'PBKDF2 applies a PRF — a pseudorandom function, a keyed primitive whose output is indistinguishable from random, here typically HMAC-SHA256 — iteratively, thousands of times. It is NIST-approved and required in FIPS environments. However, it is not memory-hard (it needs almost no RAM), making it cheap to parallelize on GPUs and ASICs.',
+    status: '⚠️ FIPS option', statusClass: 'color: var(--color-warning-text)',
+    description: 'PBKDF2 applies a PRF — a pseudorandom function, a keyed primitive whose output is indistinguishable from random, here typically HMAC-SHA256 — iteratively. PBKDF2-HMAC is the NIST-approved option OWASP lists for FIPS-140 requirements. It is not memory-hard (it needs almost no RAM), making it cheap to parallelize on GPUs and ASICs.',
   },
   {
     name: 'bcrypt', year: 1999, adaptive: true, memoryHard: 'Partial', gpuResistant: 'Partial',
-    status: '✅ Recommended', statusClass: 'color: var(--color-valid-text)',
+    status: '⚠️ Legacy only (OWASP)', statusClass: 'color: var(--color-warning-text)',
     description: 'bcrypt uses the Blowfish cipher\'s expensive key setup to make each hash computation deliberately slow. Its 4 KB internal state provides partial memory-hardness, making GPU parallelization harder than raw SHA or PBKDF2.',
   },
   {
@@ -931,7 +931,8 @@ export function initExhibit5(): void {
           `browser's JS engine). PBKDF2 runs as <strong>native compiled code</strong> inside WebCrypto ` +
           `(<code>crypto.subtle.deriveBits</code>). Native implementations are typically several times faster ` +
           `than JS for the same work, so a large part of the ${bcryptTime > pbkdf2Time ? 'gap above' : 'result above'} ` +
-          `is implementation, not design. Compare <em>work factors</em> (cost 12 = 4,096 key expansions vs ` +
+          `is implementation, not design. Compare <em>work factors</em> (cost 12 = 4,096 cost iterations, ` +
+          `8,193 total ExpandKey calls, vs ` +
           `100,000 HMAC iterations) and the properties in the table above — memory-hardness and GPU resistance — ` +
           `rather than these millisecond figures. The one thing the clock does show honestly is that both are ` +
           `deliberately slow.</div>`;
