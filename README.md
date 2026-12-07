@@ -88,3 +88,18 @@ Your site will be published at:
 *Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
+
+## Attack Challenge
+
+Students write their own password cracker in JavaScript, in the shared Crypto
+Lab student runner (`crypto-lab-hidden-bit`, pinned at a reviewed commit). Each
+game leaks one record of a password from the lab's common-password list, and
+the program has 1,000 work units of hashing: an MD5 costs 1, a bcrypt hash at
+cost c costs 2^c.
+
+- **Unsalted MD5:** the dictionary cracks every record.
+- **bcrypt, cost 4:** the same program covers 62 words, so 62/229 ≈ 27.1%.
+- **bcrypt, cost 8 (control):** 3 words, so 3/229 ≈ 1.3%.
+
+The game, the predictions and the checker's 10 tested mutations are in
+[docs/attack-challenge.md](docs/attack-challenge.md).

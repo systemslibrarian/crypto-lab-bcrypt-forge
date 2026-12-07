@@ -11,6 +11,7 @@ import {
   initExhibit5,
   initExhibit6,
 } from './exhibits.ts';
+import { mountCrackChallenge } from './student-challenge.ts';
 
 // ─── Announcement helper ──────────────────────────────────────────
 
@@ -91,4 +92,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initExhibit4();
   initExhibit5();
   initExhibit6();
+  mountCrackChallenge(document.getElementById('main-content')!);
 });

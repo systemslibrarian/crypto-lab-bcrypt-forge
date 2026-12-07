@@ -1,0 +1,169 @@
+{
+  "recordedAt": "2026-12-07T23:09:01.068Z",
+  "baselinePassed": 9,
+  "baselineBuildPassed": true,
+  "validationCommand": "npm run build",
+  "sources": {
+    "src/crack-challenge.ts": "e599506a06438d7cfde01a43099427937c20285263291113d4831b87fc544311"
+  },
+  "testsSha256": {
+    "src/crack-challenge.test.ts": "c3e1fe97de0e3781337cba644fe02a326ae902783efc771b3958502247466eea"
+  },
+  "runnerSha256": "787c2fe6da27d404133395a1f5af29426112726ca4c5f5f6eafc292a5ab9b2a2",
+  "sharedRunner": {
+    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6",
+    "integrity": "sha512-w1iHeoynHD4Bjuyv01Vcgbtt3vgHykq8zE3jpe9Nfpyo1TNEHzctvEN3wl8muwrKHmoIIAz7GwNfJJpsvMW9gA=="
+  },
+  "mutations": [
+    {
+      "name": "scorer accepts any answer",
+      "owner": "cracking challenger hashes candidates with the record’s own salt, and wins only on the password",
+      "failureMessages": [
+        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/bcrypt-forge-challenge-mutations-H4bet8/src/crack-challenge.test.ts:39:45\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "f189447f0da68afcd4f25605c1c3476d2ccbefa2f75863638c7f34242459b387"
+      },
+      "killed": true
+    },
+    {
+      "name": "bcrypt oracle uses a fresh salt",
+      "owner": "cracking challenger hashes candidates with the record’s own salt, and wins only on the password",
+      "failureMessages": [
+        "AssertionError: expected '$2b$04$UHQeQDe/CJamxMm8nMjDoebdytQf//…' to be '$2b$04$Apny0M7mi04lPcd6BqLFTOHw8gej8C…' // Object.is equality\n    at /tmp/bcrypt-forge-challenge-mutations-H4bet8/src/crack-challenge.test.ts:35:47\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "worked program cracks bcrypt cost 4 exactly for the first 62 words",
+        "worked program cracks bcrypt cost 8 exactly for the first 3 words"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "6c70c48a8e5c0a76a8ce90f217e5c3f04743a0dd9ae9b9d689a5ef38489d74b7"
+      },
+      "killed": true
+    },
+    {
+      "name": "biased index",
+      "owner": "cracking challenger draws a uniform list index by rejection",
+      "failureMessages": [
+        "AssertionError: expected +0 to be 7 // Object.is equality\n    at /tmp/bcrypt-forge-challenge-mutations-H4bet8/src/crack-challenge.test.ts:19:85\n    at file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "627c7c4cc5407ed3d0f7023b962c9106ff4d8b66c7a62a5c0d0d9394c551b08e"
+      },
+      "killed": true
+    },
+    {
+      "name": "cost 8 charged as cost 4",
+      "owner": "cracking challenger charges 1, 16 or 256 units per guess against a budget of 1,000",
+      "failureMessages": [
+        "AssertionError: expected [ 1, 16, 16, 1000 ] to deeply equal [ 1, 16, 256, 1000 ]\n    at /tmp/bcrypt-forge-challenge-mutations-H4bet8/src/crack-challenge.test.ts:43:63\n    at file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/claude/src/crypto-lab-bcrypt-fo"
+      ],
+      "otherFailures": [
+        "worked program cracks bcrypt cost 8 exactly for the first 3 words"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "88189b223b792c7b4ad9a7513c3f464a40b37f4e20f8adfa5fc6b082ad5835ca"
+      },
+      "killed": true
+    },
+    {
+      "name": "record cost lower than stated",
+      "owner": "cracking challenger makes MD5 records matching an independent vector, and real bcrypt records at the stated cost",
+      "failureMessages": [
+        "AssertionError: expected '$2b$04$MbS.6EZHbfFVIzIC9xr08efxtU17un…' to match /^\\$2[aby]\\$08\\$/\n    at /tmp/bcrypt-forge-challenge-mutations-H4bet8/src/crack-challenge.test.ts:29:45\n    at file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/claude/src/crypto-la"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "70fa8e8c26c0458a8521e22b52f2009e063b12bebcb8567cd8d5e6da7edb99d3"
+      },
+      "killed": true
+    },
+    {
+      "name": "budget overrun permitted",
+      "owner": "cracking challenger charges 1, 16 or 256 units per guess against a budget of 1,000",
+      "failureMessages": [
+        "Error: promise resolved \"'$2b$08$jvNY1AdH2yfEx0BN1hGypOGTidMrwA…'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/bcrypt-forge-challenge-mutations-H4bet8/src/crack-challenge.test.ts:46:38\n    at pro"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "471dc33f17a4f00fa384c3ad456e2d3d5fb31cedfece26098b515fbbcfc15da2"
+      },
+      "killed": true
+    },
+    {
+      "name": "forgotten sticky failure",
+      "owner": "cracking challenger charges 1, 16 or 256 units per guess against a budget of 1,000",
+      "failureMessages": [
+        "Error: promise resolved \"{ …(5) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/bcrypt-forge-challenge-mutations-H4bet8/src/crack-challenge.test.ts:47:39\n    at process.processTicksAndRejections ("
+      ],
+      "otherFailures": [
+        "cracking challenger rejects a result while a query is outstanding, and closes after finish"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "74086a6c5b3d126eafa96b685be578c6318216ad46928e786f060fb9a7567a74"
+      },
+      "killed": true
+    },
+    {
+      "name": "empty candidate accepted",
+      "owner": "cracking challenger refuses malformed calls with exact messages",
+      "failureMessages": [
+        "Error: promise resolved \"'d41d8cd98f00b204e9800998ecf8427e'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/bcrypt-forge-challenge-mutations-H4bet8/src/crack-challenge.test.ts:58:97\n    at process.p"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "9e3baf307f755c6b63fa7d0cfda6db39127e3141bf32fe95d7a9c85631ce0493"
+      },
+      "killed": true
+    },
+    {
+      "name": "scored with a query outstanding",
+      "owner": "cracking challenger rejects a result while a query is outstanding, and closes after finish",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1737:25)\n    at /tmp/bcrypt-forge-challenge-mutations-H4bet8/src/crack-challenge.test.ts:67:33\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "552ccc7a0098a4e10e2eb70d5fc4ed12a581255f5cfd24ba534eb325b0fd699d"
+      },
+      "killed": true
+    },
+    {
+      "name": "game stays open after finish",
+      "owner": "cracking challenger rejects a result while a query is outstanding, and closes after finish",
+      "failureMessages": [
+        "Error: promise resolved \"{ …(5) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1696:22)\n    at /tmp/bcrypt-forge-challenge-mutations-H4bet8/src/crack-challenge.test.ts:71:40\n    at process.processTicksAndRejections ("
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "a63c3c81a7bcaae9c1c75bfbb27412398609170dd19dcb256fb132085e1dbfa1"
+      },
+      "killed": true
+    }
+  ],
+  "restoredPassed": 9,
+  "restored": true,
+  "allKilled": true
+}
