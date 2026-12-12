@@ -1,0 +1,297 @@
+{
+  "recordedAt": "2026-12-12T05:46:07.809Z",
+  "baselinePassed": 10,
+  "baselineBuildPassed": true,
+  "validationCommand": "npm run build",
+  "baselineBundle": {
+    "file": "dist/assets/index-CNyxpaAn.js",
+    "sha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f"
+  },
+  "sources": {
+    "src/crack-challenge.ts": "b1e08caa06d4ca6c9e0f50404ee35187cff57bb5fe0e04eccf88a9d6d49cf6af"
+  },
+  "testsSha256": {
+    "src/crack-challenge.test.ts": "ccc5ce763834a28ef8cb060e9714e61086b02dc25dc98a37588565062bf987c6"
+  },
+  "runnerSha256": "fb43c649d1ccca3d12a567a9211b28fdf94de3cc5916e0203f07041b91f2077c",
+  "sharedRunner": {
+    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
+    "integrity": "sha512-5S1yDr3Xif6/Ps52uUXmHxkPPZN7HIDRRDOT/iXcAAL0mqEoVEHqjWgyUPlIXJ76ZjORxd5aqcA3pzFp/V/Ozg=="
+  },
+  "mutations": [
+    {
+      "name": "scorer accepts any answer",
+      "owner": "cracking challenger hashes candidates with the record’s own salt, and wins only on exact password bytes",
+      "failureMessages": [
+        "AssertionError: expected true to be false // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bcrypt-forge-challenge-mutations-e0w5JH/src/crack-challenge.test.ts:69:56\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "baselineBundleSha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f",
+      "mutatedBundleSha256": "3db3b5d1626ad4b7122eeebd28e73924630ce1a03c162182ffd80437b82737fe",
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "688669a035c5ec47487200ccf3b56514ded742563b0a3cd971510b52d30bd3b3"
+      },
+      "killed": true
+    },
+    {
+      "name": "bcrypt oracle uses a fresh salt",
+      "owner": "cracking challenger hashes candidates with the record’s own salt, and wins only on exact password bytes",
+      "failureMessages": [
+        "AssertionError: expected '$2b$04$qkQ.vOhtQ//UqAwED.rj9eNefbc2tt…' to be '$2b$04$60/nFLCEVXgWl5KKzx.oe.nGoWz5iJ…' // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bcrypt-forge-challenge-mutations-e0w5JH/src/crack-challenge.test.ts:65:47\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "cracking challenger reproduces the shared browser and Python hash fixtures",
+        "worked program cracks bcrypt cost 4 exactly for the first 62 words",
+        "worked program cracks bcrypt cost 8 exactly for the first 3 words"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "baselineBundleSha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f",
+      "mutatedBundleSha256": "077350763d3310e93ecde7a0e48861a212bc16c66d06cf81b685806f2d4c3bf2",
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "b530f539eaae527e47ee7a131e02a3d84aa965ea811b5b8560f42e256694ff55"
+      },
+      "killed": true
+    },
+    {
+      "name": "biased index",
+      "owner": "cracking challenger draws a uniform list index by rejection",
+      "failureMessages": [
+        "AssertionError: expected +0 to be 7 // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bcrypt-forge-challenge-mutations-e0w5JH/src/crack-challenge.test.ts:50:85\n    at file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Us"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "baselineBundleSha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f",
+      "mutatedBundleSha256": "8fe0c32877e19d8e3157892d3c53947f5dd08bad2cf24905d24950f2da974420",
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "b28f066b507182cf94933adccef5ce5b9b5d2895435dba6ed711d16884de75f4"
+      },
+      "killed": true
+    },
+    {
+      "name": "cost 8 charged as cost 4",
+      "owner": "cracking challenger charges 1, 16 or 256 modeled units per guess against a budget of 1,000",
+      "failureMessages": [
+        "AssertionError: expected [ 1, 16, 16, 1000 ] to deeply equal [ 1, 16, 256, 1000 ]\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bcrypt-forge-challenge-mutations-e0w5JH/src/crack-challenge.test.ts:73:63\n    at file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at r"
+      ],
+      "otherFailures": [
+        "worked program cracks bcrypt cost 8 exactly for the first 3 words"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "baselineBundleSha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f",
+      "mutatedBundleSha256": "5860e3db85ce87a8bfa8654e2ff2e1d83d58d8bf90885936170d757092a88a34",
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "9bbb931f240d6627cdd77ce99fd88b7a0bad63fbd0142b1827f371333a289c2d"
+      },
+      "killed": true
+    },
+    {
+      "name": "cost 4 charged as MD5",
+      "owner": "cracking challenger charges 1, 16 or 256 modeled units per guess against a budget of 1,000",
+      "failureMessages": [
+        "AssertionError: expected [ 1, 1, 256, 1000 ] to deeply equal [ 1, 16, 256, 1000 ]\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bcrypt-forge-challenge-mutations-e0w5JH/src/crack-challenge.test.ts:73:63\n    at file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at r"
+      ],
+      "otherFailures": [
+        "worked program cracks bcrypt cost 4 exactly for the first 62 words"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "baselineBundleSha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f",
+      "mutatedBundleSha256": "2120af44395a6ad7e6614b56983ba7162c64201883f3fe7b93e466c45e3963bc",
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "7c8cf632504cd9e5b1707a4b4318661b7d499883549be0a1471daf8f22a550db"
+      },
+      "killed": true
+    },
+    {
+      "name": "record cost lower than stated",
+      "owner": "cracking challenger makes MD5 records matching an independent vector, and real bcrypt records at the stated cost",
+      "failureMessages": [
+        "AssertionError: expected '$2b$04$jT1c41NE4EZI76Mcori08uzKITR9ye…' to match /^\\$2[aby]\\$08\\$/\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bcrypt-forge-challenge-mutations-e0w5JH/src/crack-challenge.test.ts:59:45\n    at file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "baselineBundleSha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f",
+      "mutatedBundleSha256": "8ea4d236dd190c914e5e6b1514cc4e0f9f238db82b90778a7c41b7fe8deac818",
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "af028d354a7e35a80063052c0bafa21be22751d0fd293a3ed7a0876c0feef11b"
+      },
+      "killed": true
+    },
+    {
+      "name": "budget overrun permitted",
+      "owner": "cracking challenger charges 1, 16 or 256 modeled units per guess against a budget of 1,000",
+      "failureMessages": [
+        "Error: promise resolved \"'$2b$08$erd24HYIRS5LBHAfUvsbDu1LDfIatq…'\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bcrypt-forge-challenge-mutat"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "baselineBundleSha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f",
+      "mutatedBundleSha256": "c4782b3d6d7ebacbe38f6682c9a8dbb733c9bbb486f881dc9eb1a8259b34bd1a",
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "a51934ac307bd1165043cdefb4dab9248f534df0a96b31c4f749152a65cc96dc"
+      },
+      "killed": true
+    },
+    {
+      "name": "forgotten sticky failure",
+      "owner": "cracking challenger charges 1, 16 or 256 modeled units per guess against a budget of 1,000",
+      "failureMessages": [
+        "Error: promise resolved \"{ …(5) }\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bcrypt-forge-challenge-mutations-e0w5JH/src/crack-challenge."
+      ],
+      "otherFailures": [
+        "cracking challenger rejects a result while a query is outstanding, and closes after finish"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "baselineBundleSha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f",
+      "mutatedBundleSha256": "5adf0770371fa6421b9316ff9106cca7313d18386873b9a432ceaecf3e23ae2d",
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "b6da12b4c551796db00016f625b3ab5eccd5655c97432b3906fd6dca74ce7df2"
+      },
+      "killed": true
+    },
+    {
+      "name": "empty candidate accepted",
+      "owner": "cracking challenger refuses malformed calls and result bytes with exact messages",
+      "failureMessages": [
+        "Error: promise resolved \"'d41d8cd98f00b204e9800998ecf8427e'\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bcrypt-forge-challenge-mutations-e"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "baselineBundleSha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f",
+      "mutatedBundleSha256": "9d481f59e0ee9bb65c1e398c9e162433e00df6b896d4a3aa88b694e14f0a09db",
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "d578d1974dbc436e68b458e1b1a7091592e7b5947b9a08eb4c0039bed4acec9d"
+      },
+      "killed": true
+    },
+    {
+      "name": "non-null info accepted",
+      "owner": "cracking challenger refuses malformed calls and result bytes with exact messages",
+      "failureMessages": [
+        "Error: promise resolved \"{ …(5) }\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bcrypt-forge-challenge-mutations-e0w5JH/src/crack-challenge."
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "baselineBundleSha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f",
+      "mutatedBundleSha256": "044a8336e946a8bbbc3ddd1fb842dc129c7b5912476bdf6e02179b6588898e2e",
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "b484caa9804e0af84182ee18d25c31ba54f2c4f8f68c0d1016e4e43c431fed43"
+      },
+      "killed": true
+    },
+    {
+      "name": "wrong result type accepted",
+      "owner": "cracking challenger refuses malformed calls and result bytes with exact messages",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw error including 'Return the password as bytes.' but got 'Return the password as valid UTF-8 by…'\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bcrypt-fo"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "baselineBundleSha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f",
+      "mutatedBundleSha256": "34e516e7a1cf7f7db0666bdf189857f96a72ec48e757e51e9b447237eacf6883",
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "9cd4086beebc6a1de9c9e28c607941673257c6498ee667c36705f38298cde3ad"
+      },
+      "killed": true
+    },
+    {
+      "name": "empty result accepted",
+      "owner": "cracking challenger refuses malformed calls and result bytes with exact messages",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bcrypt-forge-challenge-mutations-e0w5JH/src/crack-challenge.test.ts:94:46\n    at process.processT"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "baselineBundleSha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f",
+      "mutatedBundleSha256": "3de8d464e4a302027f39e761c809927e616a0b85b0d02b17c7d4c06ef6c78d4d",
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "2d2423cca05582ec89e9139c6bfcb3bf2bb2ffe33500fa2ee8aec921db3e02e7"
+      },
+      "killed": true
+    },
+    {
+      "name": "73-byte result accepted",
+      "owner": "cracking challenger refuses malformed calls and result bytes with exact messages",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bcrypt-forge-challenge-mutations-e0w5JH/src/crack-challenge.test.ts:94:46\n    at process.processT"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "baselineBundleSha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f",
+      "mutatedBundleSha256": "f33458f35832e88765dca6b1bdbb3998152c77fc85a9a13157ec814b6b981c85",
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "48229cc0608da3d3aec01f39cd619168aa008ad24840acbeafb76b25101f0814"
+      },
+      "killed": true
+    },
+    {
+      "name": "invalid UTF-8 accepted",
+      "owner": "cracking challenger refuses malformed calls and result bytes with exact messages",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bcrypt-forge-challenge-mutations-e0w5JH/src/crack-challenge.test.ts:94:46\n    at process.processT"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "baselineBundleSha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f",
+      "mutatedBundleSha256": "457c802902b1633e8af9e4fc6005de03160161afbc05e2a0fb13fb5c460cdaf8",
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "d1fd89b555284f690ea161650856b6571b77bcebe4e5516ad9a261fc22387427"
+      },
+      "killed": true
+    },
+    {
+      "name": "scored with a query outstanding",
+      "owner": "cracking challenger rejects a result while a query is outstanding, and closes after finish",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bcrypt-forge-challenge-mutations-e0w5JH/src/crack-challenge.test.ts:101:44\n    at process.process"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "baselineBundleSha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f",
+      "mutatedBundleSha256": "3ef874145f1ae779f72b814f6abeef7f6bc24ac5875351306b973358b1fd7c24",
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "8805986dac04ddee4bbfa8fde8ef93e4041981fed926c33a0dcc2f3bc479847d"
+      },
+      "killed": true
+    },
+    {
+      "name": "game stays open after finish",
+      "owner": "cracking challenger rejects a result while a query is outstanding, and closes after finish",
+      "failureMessages": [
+        "Error: promise resolved \"{ …(5) }\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-bcrypt-forge/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bcrypt-forge-challenge-mutations-e0w5JH/src/crack-challenge."
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "baselineBundleSha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f",
+      "mutatedBundleSha256": "a00b826a2afb367cbd33df942054807326f97bc53815e99fb9e7e93b12ea0035",
+      "mutatedSha256": {
+        "src/crack-challenge.ts": "4b3aa0d3a4290dbe5940bfd5f2ebf0b0cd9c9844ece8113cb5f01e5ada273262"
+      },
+      "killed": true
+    }
+  ],
+  "restoredPassed": 10,
+  "restored": true,
+  "allKilled": true,
+  "restoredBundle": {
+    "file": "dist/assets/index-CNyxpaAn.js",
+    "sha256": "4cf9022fc1c0aa84779bc98e0f953969a3bec6b6ebc45e07b65616ed1fcf1a7f"
+  },
+  "restoredBundleMatchesBaseline": true
+}

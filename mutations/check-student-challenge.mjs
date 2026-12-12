@@ -63,7 +63,7 @@ const mutations = [
   ["73-byte result accepted", [[C, "raw.length > 72", "raw.length > 73"]]],
   ["invalid UTF-8 accepted", [
     [C, "new TextDecoder('utf-8', { fatal: true })", "new TextDecoder('utf-8')"],
-    [C, "if (encoder.encode(text).length !== raw.length) throw", "if (false && encoder.encode(text).length !== raw.length) throw"],
+    [C, "if (encoder.encode(text).length !== raw.length) throw", "if (false) throw"],
   ]],
   ["scored with a query outstanding", [[C, "if (pending !== 0) return fail(", "if (false) return fail("]]],
   ["game stays open after finish", [[C, "if (closed) throw new Error('This game is already closed.');", "if (closed && failure) throw new Error('This game is already closed.');"]]],
