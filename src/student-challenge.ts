@@ -100,6 +100,8 @@ export function mountCrackChallenge(host: HTMLElement): void {
   const panel = document.createElement('section');
   panel.id = 'challenge';
   panel.className = 'student-workspace';
+  panel.setAttribute('role', 'tabpanel');
+  panel.setAttribute('aria-labelledby', 'tab-7');
   panel.setAttribute('aria-label', 'Challenge');
   host.append(panel);
   mountStudentWorkspace(panel, {

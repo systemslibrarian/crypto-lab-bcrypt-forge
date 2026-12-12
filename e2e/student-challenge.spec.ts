@@ -57,6 +57,8 @@ test.describe('Python Challenge', () => {
       await expect(page).toHaveURL(/#challenge$/);
       await expect(page.locator('#student-code')).toBeVisible();
       await expect(page.locator('#tab-7')).toHaveAttribute('aria-selected', 'true');
+      await expect(page.locator('#tab-7')).toHaveAttribute('aria-controls', 'challenge');
+      await expect(page.locator('#challenge')).toHaveAttribute('role', 'tabpanel');
     }
     await expect(page.locator('#challenge h2')).toHaveText('Challenge');
     await expect(page.locator('.challenge-kind')).toHaveText('Recover');
