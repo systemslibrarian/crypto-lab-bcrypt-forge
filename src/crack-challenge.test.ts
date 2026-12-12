@@ -1,18 +1,49 @@
 import { describe, expect, it } from 'vitest';
 import bcrypt from 'bcryptjs';
-import { BUDGET, createCrackChallenge, drawIndex, makeRecord, UNITS, type CrackMode, type CrackPlatform } from './crack-challenge';
+import fixtures from '../python/fixtures/vectors.json';
+import {
+  BUDGET,
+  createCrackChallenge,
+  drawIndex,
+  hashLike,
+  makeRecord,
+  UNITS,
+  type CrackMode,
+  type CrackPlatform,
+} from './crack-challenge';
 import { COMMON_PASSWORDS } from './lib';
-import { DICTIONARY_ATTACK } from './student-challenge';
 
-/** Draws exactly the list index i (as the 2-byte value i), then nothing else. */
+const encode = (text: string) => new TextEncoder().encode(text);
 const pick = (i: number): CrackPlatform => ({ randomBytes: () => Uint8Array.of(i >> 8, i & 0xff) });
-const compile = (src: string) => new Function(`${src}\nreturn attack;`)() as (o: unknown) => Promise<string>;
-async function play(mode: CrackMode, i: number): Promise<boolean> {
-  const game = await createCrackChallenge(mode, pick(i));
-  return (await game.finish(game.parseResult(await compile(DICTIONARY_ATTACK)(game.oracles)))).won;
+
+async function dictionaryProgram(game: Awaited<ReturnType<typeof createCrackChallenge>>): Promise<Uint8Array> {
+  const info = await game.oracles.info(null) as {
+    record: string;
+    units_per_guess: number;
+    budget: number;
+    wordlist: string[];
+  };
+  let spent = 0;
+  for (const word of info.wordlist) {
+    if (spent + info.units_per_guess > info.budget) break;
+    spent += info.units_per_guess;
+    if (await game.oracles.hash(word) === info.record) return encode(word);
+  }
+  return encode(info.wordlist[0]!);
+}
+
+async function play(mode: CrackMode, index: number): Promise<boolean> {
+  const game = await createCrackChallenge(mode, pick(index));
+  return (await game.finish(game.parseResult(await dictionaryProgram(game)))).won;
 }
 
 describe('cracking challenger', () => {
+  it('reproduces the shared browser and Python hash fixtures', () => {
+    for (const fixture of fixtures) {
+      expect(hashLike(fixture.mode as CrackMode, fixture.record, fixture.candidate)).toBe(fixture.candidateRecord);
+    }
+  });
+
   it('draws a uniform list index by rejection', () => {
     const limit = Math.floor(65536 / 229) * 229;
     const script = [[limit >> 8, limit & 0xff], [0, 7]];
@@ -21,7 +52,6 @@ describe('cracking challenger', () => {
   });
 
   it('makes MD5 records matching an independent vector, and real bcrypt records at the stated cost', () => {
-    // MD5('dragon'), computed independently with Python's hashlib.
     expect(makeRecord('md5', 'dragon')).toBe('8621ffdbc5698829397d97767ac13db3');
     const r4 = makeRecord('bcrypt4', 'dragon');
     expect(r4).toMatch(/^\$2[aby]\$04\$/);
@@ -29,52 +59,56 @@ describe('cracking challenger', () => {
     expect(makeRecord('bcrypt8', 'dragon')).toMatch(/^\$2[aby]\$08\$/);
   });
 
-  it('hashes candidates with the record’s own salt, and wins only on the password', async () => {
-    const game = await createCrackChallenge('bcrypt4', pick(9)); // 'dragon'
+  it('hashes candidates with the record’s own salt, and wins only on exact password bytes', async () => {
+    const game = await createCrackChallenge('bcrypt4', pick(9));
     const info = await game.oracles.info(null) as { record: string };
     expect(await game.oracles.hash('dragon')).toBe(info.record);
     expect(await game.oracles.hash('monkey')).not.toBe(info.record);
-    expect((await game.finish('dragon')).won).toBe(true);
-    const g2 = await createCrackChallenge('md5', pick(9));
-    expect((await g2.finish('monkey')).won).toBe(false);
+    expect((await game.finish(encode('dragon'))).won).toBe(true);
+    const wrong = await createCrackChallenge('md5', pick(9));
+    expect((await wrong.finish(encode('monkey'))).won).toBe(false);
   });
 
-  it('charges 1, 16 or 256 units per guess against a budget of 1,000', async () => {
+  it('charges 1, 16 or 256 modeled units per guess against a budget of 1,000', async () => {
     expect([UNITS.md5, UNITS.bcrypt4, UNITS.bcrypt8, BUDGET]).toEqual([1, 16, 256, 1000]);
-    const g = await createCrackChallenge('bcrypt8', pick(0));
-    for (let i = 0; i < 3; i++) await g.oracles.hash('x');
-    await expect(g.oracles.hash('x')).rejects.toThrow('This guess would exceed the budget of 1000 work units.');
-    await expect(g.oracles.info(null)).rejects.toThrow('This guess would exceed the budget of 1000 work units.');
+    const game = await createCrackChallenge('bcrypt8', pick(0));
+    for (let i = 0; i < 3; i += 1) await game.oracles.hash('x');
+    await expect(game.oracles.hash('x')).rejects.toThrow('exceed the budget of 1000 modeled work units');
+    await expect(game.oracles.info(null)).rejects.toThrow('exceed the budget of 1000 modeled work units');
   });
 
-  it('refuses malformed calls with exact messages', async () => {
-    const cases: [string, unknown, string][] = [
-      ['hash', '', 'hash expects a string of 1 to 72 characters.'],
-      ['hash', 'a'.repeat(73), 'hash expects a string of 1 to 72 characters.'],
-      ['info', 1, 'Call info(null).'],
+  it('refuses malformed calls and result bytes with exact messages', async () => {
+    const calls: [string, unknown, string][] = [
+      ['hash', '', 'hash expects a string of 1 to 72 UTF-8 bytes.'],
+      ['hash', 'é'.repeat(37), 'hash expects a string of 1 to 72 UTF-8 bytes.'],
+      ['info', 1, 'Call info(None).'],
     ];
-    for (const [oracle, arg, message] of cases) {
-      const g = await createCrackChallenge('md5', pick(0));
-      await expect((g.oracles as Record<string, (x: unknown) => Promise<unknown>>)[oracle](arg)).rejects.toThrow(message);
+    for (const [oracle, arg, message] of calls) {
+      const game = await createCrackChallenge('md5', pick(0));
+      await expect((game.oracles as Record<string, (value: unknown) => Promise<unknown>>)[oracle]!(arg)).rejects.toThrow(message);
     }
-    const g = await createCrackChallenge('md5', pick(0));
-    expect(() => g.parseResult('')).toThrow('Return the password as a string of 1 to 72 characters.');
+    const wrongType = await createCrackChallenge('md5', pick(0));
+    expect(() => wrongType.parseResult('123456')).toThrow('Return the password as bytes.');
+    for (const answer of [new Uint8Array(), new Uint8Array(73), Uint8Array.of(0xff)]) {
+      const game = await createCrackChallenge('md5', pick(0));
+      expect(() => game.parseResult(answer)).toThrow(/Return the password as/);
+    }
   });
 
   it('rejects a result while a query is outstanding, and closes after finish', async () => {
-    const g = await createCrackChallenge('md5', pick(0));
-    const inflight = g.oracles.hash('x');
-    expect(() => g.finish('x')).toThrow('Await every oracle query before returning an answer.');
-    await expect(inflight).rejects.toThrow('Await every oracle query before returning an answer.');
-    const g2 = await createCrackChallenge('md5', pick(0));
-    await g2.finish('x');
-    await expect(g2.oracles.info(null)).rejects.toThrow('This game is already closed.');
+    const game = await createCrackChallenge('md5', pick(0));
+    const inflight = game.oracles.hash('x');
+    expect(() => game.finish(encode('x'))).toThrow('Wait for every oracle query before returning an answer.');
+    await expect(inflight).rejects.toThrow('Wait for every oracle query before returning an answer.');
+    const closed = await createCrackChallenge('md5', pick(0));
+    await closed.finish(encode('x'));
+    await expect(closed.oracles.info(null)).rejects.toThrow('This game is already closed.');
   });
 });
 
 describe('worked program', () => {
   it('cracks every MD5 record, including the last word', async () => {
-    for (const i of [0, 100, 228]) expect(await play('md5', i)).toBe(true);
+    for (const index of [0, 100, 228]) expect(await play('md5', index)).toBe(true);
   });
   it('cracks bcrypt cost 4 exactly for the first 62 words', async () => {
     expect(await play('bcrypt4', 61)).toBe(true);

@@ -11,7 +11,9 @@ import {
   initExhibit5,
   initExhibit6,
 } from './exhibits.ts';
+import 'crypto-lab-hidden-bit/experiments/style.css';
 import { mountCrackChallenge } from './student-challenge.ts';
+import { readingSectionMarkup } from './reading';
 
 // ─── Announcement helper ──────────────────────────────────────────
 
@@ -48,7 +50,7 @@ function syncToggleButton(btn: HTMLButtonElement, dark: boolean): void {
 
 // ─── Panel navigation ─────────────────────────────────────────────
 
-function initPanelNav(): void {
+function initPanelNav(): (index: number) => void {
   const tabs = document.querySelectorAll<HTMLButtonElement>('.panel-tab');
   const panels = document.querySelectorAll<HTMLElement>('.panel');
 
@@ -79,18 +81,47 @@ function initPanelNav(): void {
       tabs[next]?.focus();
     });
   });
+  return activateTab;
 }
 
 // ─── Init ─────────────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
   initThemeToggle();
-  initPanelNav();
   initExhibit1();
   initExhibit2();
   initExhibit3();
   initExhibit4();
   initExhibit5();
   initExhibit6();
-  mountCrackChallenge(document.getElementById('main-content')!);
+  const hero = document.querySelector('.cl-hero');
+  const callout = document.createElement('p');
+  callout.className = 'challenge-callout';
+  callout.innerHTML = '<a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>';
+  hero?.insertAdjacentElement('afterend', callout);
+
+  const host = document.getElementById('challenge-host');
+  if (!host) throw new Error('Challenge host is missing.');
+  mountCrackChallenge(host);
+
+  const main = document.getElementById('main-content');
+  if (!main) throw new Error('Main content is missing.');
+  const reading = document.createElement('section');
+  reading.id = 'lecture-reading';
+  reading.className = 'lecture-reading';
+  reading.setAttribute('aria-labelledby', 'lecture-reading-title');
+  reading.innerHTML = readingSectionMarkup();
+  main.insertAdjacentElement('afterend', reading);
+
+  const activateTab = initPanelNav();
+  const challengeHashes = new Set(['#challenge', '#attack-challenge', '#student-adversary']);
+  const activateChallengeHash = (): void => {
+    const sharedProgram = location.hash.startsWith('#share=');
+    if (!sharedProgram && !challengeHashes.has(location.hash)) return;
+    activateTab(6);
+    if (!sharedProgram && location.hash !== '#challenge') history.replaceState(null, '', '#challenge');
+    requestAnimationFrame(() => document.getElementById('challenge')?.scrollIntoView({ block: 'start' }));
+  };
+  activateChallengeHash();
+  window.addEventListener('hashchange', activateChallengeHash);
 });

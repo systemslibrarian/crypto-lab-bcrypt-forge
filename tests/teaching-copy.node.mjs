@@ -7,17 +7,18 @@ const exhibits = readFileSync(new URL('../src/exhibits.ts', import.meta.url), 'u
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 const studentCopy = `${html}\n${exhibits}\n${readme}`;
 
-test('counts cost iterations separately from ExpandKey calls', () => {
-  assert.match(studentCopy, /2<sup>cost<\/sup> cost iterations/u);
+test('names Eksblowfish rounds separately from ExpandKey calls', () => {
+  assert.match(studentCopy, /2<sup>cost<\/sup> Eksblowfish rounds/u);
   assert.match(studentCopy, /two full ExpandKey calls/u);
-  assert.match(exhibits, /cost 12 = 4,096 cost iterations,[\s\S]{0,80}8,193 total ExpandKey calls/u);
-  assert.doesNotMatch(studentCopy, /key-expansion rounds/u);
+  assert.match(exhibits, /cost 12 = 4,096 Eksblowfish rounds,[\s\S]{0,80}8,193 total ExpandKey calls/u);
+  assert.doesNotMatch(studentCopy, /cost iterations/u);
   assert.doesNotMatch(studentCopy, /4,096 key expansions/u);
 });
 
 test('scopes the 72-byte behavior and rejects silent truncation advice', () => {
-  assert.match(studentCopy, /bcryptjs with current \$2b\$ behavior/u);
+  assert.match(studentCopy, /bcryptjs 3\.0\.3 with its current \$2b\$ behavior/u);
   assert.match(studentCopy, /reject an over-limit input/u);
+  assert.match(exhibits, /generator rejects passwords longer than 72 UTF-8 bytes/u);
   assert.doesNotMatch(studentCopy, /truncate-and-warn/u);
 });
 

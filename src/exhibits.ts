@@ -141,7 +141,7 @@ function initEksSchedule(): void {
     if (roundsEl) {
       roundsEl.innerHTML =
         `cost ${cost} → 2<sup>${cost}</sup> = ` +
-        `<strong style="color: var(--color-warning-text);">${(2 ** cost).toLocaleString()}</strong> cost iterations; ` +
+        `<strong style="color: var(--color-warning-text);">${(2 ** cost).toLocaleString()}</strong> Eksblowfish rounds; ` +
         `${(1 + 2 * (2 ** cost)).toLocaleString()} total ExpandKey calls`;
     }
   };
@@ -171,7 +171,7 @@ function initEksSchedule(): void {
 
     progressEl.innerHTML =
       `<span class="spinner"></span> Running the real key schedule at cost ${cost} ` +
-      `(<strong>${totalRounds.toLocaleString()}</strong> cost iterations)…`;
+      `(<strong>${totalRounds.toLocaleString()}</strong> Eksblowfish rounds)…`;
 
     try {
       // Every repaint below is triggered by a report of rounds that really ran.
@@ -183,7 +183,7 @@ function initEksSchedule(): void {
           cell.className = `eks-cell eks-cell--hot ${usingSalt ? 'eks-cell--salt' : 'eks-cell--pw'}`;
         }
         progressEl.innerHTML =
-          `Cost iteration <strong>${p.round.toLocaleString()}</strong> of ` +
+          `Eksblowfish round <strong>${p.round.toLocaleString()}</strong> of ` +
           `<strong>${p.totalRounds.toLocaleString()}</strong> completed ` +
           `(${p.elapsedMs.toFixed(0)} ms elapsed) — re-mixing the ` +
           `<span style="color: var(--color-salt);">salt</span> and ` +
@@ -211,7 +211,7 @@ function initEksSchedule(): void {
 
       progressEl.innerHTML =
         `Done in <strong>${timeMs.toFixed(0)} ms</strong> of real work: the key schedule executed all ` +
-        `<strong>2<sup>${cost}</sup> = ${totalRounds.toLocaleString()}</strong> cost iterations ` +
+        `<strong>2<sup>${cost}</sup> = ${totalRounds.toLocaleString()}</strong> Eksblowfish rounds ` +
         `(${(1 + 2 * totalRounds).toLocaleString()} total ExpandKey calls), and the finished ` +
         `4&nbsp;KB state encrypted bcrypt's magic string into a hash.` + comparison;
     } catch (err) {
@@ -410,6 +410,10 @@ export function initExhibit2(): void {
 
     if (!password) {
       resultEl.innerHTML = '<span style="color: var(--color-invalid-text)">Please enter a password.</span>';
+      return;
+    }
+    if (new TextEncoder().encode(password).length > 72) {
+      resultEl.innerHTML = '<span style="color: var(--color-invalid-text)">This bcryptjs 3.0.3 generator rejects passwords longer than 72 UTF-8 bytes instead of silently truncating them.</span>';
       return;
     }
 
@@ -931,7 +935,7 @@ export function initExhibit5(): void {
           `browser's JS engine). PBKDF2 runs as <strong>native compiled code</strong> inside WebCrypto ` +
           `(<code>crypto.subtle.deriveBits</code>). Native implementations are typically several times faster ` +
           `than JS for the same work, so a large part of the ${bcryptTime > pbkdf2Time ? 'gap above' : 'result above'} ` +
-          `is implementation, not design. Compare <em>work factors</em> (cost 12 = 4,096 cost iterations, ` +
+          `is implementation, not design. Compare <em>work factors</em> (cost 12 = 4,096 Eksblowfish rounds, ` +
           `8,193 total ExpandKey calls, vs ` +
           `100,000 HMAC iterations) and the properties in the table above — memory-hardness and GPU resistance — ` +
           `rather than these millisecond figures. The one thing the clock does show honestly is that both are ` +

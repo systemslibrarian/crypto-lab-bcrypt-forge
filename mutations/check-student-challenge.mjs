@@ -1,5 +1,5 @@
 /**
- * Student Attack Challenge: every mutation below breaks the CHALLENGER or the
+ * Student Challenge: every mutation below breaks the CHALLENGER or the
  * CHECKER (never the display), and each must be caught by a named owning
  * assertion in an executed test. Syntax, import and unrelated runtime failures
  * do not count. Adapted from crypto-lab-nonce-collision's runner of the same
@@ -7,7 +7,7 @@
  *
  * Writes test-results/student-challenge-mutations.json as evidence.
  */
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -24,14 +24,20 @@ const lockedRunner = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'u
 
 /** Each mutation names the test title that must fail with an assertion. */
 const owners = {
-  "scorer accepts any answer": "hashes candidates with the record\u2019s own salt, and wins only on the password",
-  "bcrypt oracle uses a fresh salt": "hashes candidates with the record\u2019s own salt, and wins only on the password",
+  "scorer accepts any answer": "hashes candidates with the record\u2019s own salt, and wins only on exact password bytes",
+  "bcrypt oracle uses a fresh salt": "hashes candidates with the record\u2019s own salt, and wins only on exact password bytes",
   "biased index": "draws a uniform list index by rejection",
-  "cost 8 charged as cost 4": "charges 1, 16 or 256 units per guess against a budget of 1,000",
+  "cost 8 charged as cost 4": "charges 1, 16 or 256 modeled units per guess against a budget of 1,000",
+  "cost 4 charged as MD5": "charges 1, 16 or 256 modeled units per guess against a budget of 1,000",
   "record cost lower than stated": "makes MD5 records matching an independent vector, and real bcrypt records at the stated cost",
-  "budget overrun permitted": "charges 1, 16 or 256 units per guess against a budget of 1,000",
-  "forgotten sticky failure": "charges 1, 16 or 256 units per guess against a budget of 1,000",
-  "empty candidate accepted": "refuses malformed calls with exact messages",
+  "budget overrun permitted": "charges 1, 16 or 256 modeled units per guess against a budget of 1,000",
+  "forgotten sticky failure": "charges 1, 16 or 256 modeled units per guess against a budget of 1,000",
+  "empty candidate accepted": "refuses malformed calls and result bytes with exact messages",
+  "non-null info accepted": "refuses malformed calls and result bytes with exact messages",
+  "wrong result type accepted": "refuses malformed calls and result bytes with exact messages",
+  "empty result accepted": "refuses malformed calls and result bytes with exact messages",
+  "73-byte result accepted": "refuses malformed calls and result bytes with exact messages",
+  "invalid UTF-8 accepted": "refuses malformed calls and result bytes with exact messages",
   "scored with a query outstanding": "rejects a result while a query is outstanding, and closes after finish",
   "game stays open after finish": "rejects a result while a query is outstanding, and closes after finish",
 };
@@ -42,10 +48,23 @@ const mutations = [
   ["bcrypt oracle uses a fresh salt", [[C, "bcrypt.hashSync(candidate, record.slice(0, 29))", "bcrypt.hashSync(candidate, bcrypt.genSaltSync(4))"]]],
   ["biased index", [[C, "if (v < limit) return v % size;", "return v % size;"]]],
   ["cost 8 charged as cost 4", [[C, "bcrypt8: 256 }", "bcrypt8: 16 }"]]],
+  ["cost 4 charged as MD5", [[C, "bcrypt4: 16, bcrypt8", "bcrypt4: 1, bcrypt8"]]],
   ["record cost lower than stated", [[C, "const COST: Record<CrackMode, number> = { md5: 0, bcrypt4: 4, bcrypt8: 8 };", "const COST: Record<CrackMode, number> = { md5: 0, bcrypt4: 4, bcrypt8: 4 };"]]],
   ["budget overrun permitted", [[C, "if (spent + UNITS[mode] > BUDGET) throw", "if (spent > BUDGET) throw"]]],
   ["forgotten sticky failure", [[C, "if (failure) throw failure;", "if (false) throw failure;"]]],
-  ["empty candidate accepted", [[C, "if (typeof arg !== 'string' || arg.length < 1 || arg.length > 72) throw", "if (typeof arg !== 'string' || arg.length > 72) throw"]]],
+  ["empty candidate accepted", [[C, "return length >= 1 && length <= 72;", "return length >= 0 && length <= 72;"]]],
+  ["non-null info accepted", [[C, "if (arg !== null) return fail", "if (false && arg !== null) return fail"]]],
+  ["wrong result type accepted", [
+    [C, "if (!(raw instanceof Uint8Array)) {", "if (!(raw instanceof Uint8Array) && typeof raw !== 'string') {"],
+    [C, "const text = decoder.decode(raw);", "const text = decoder.decode(raw as Uint8Array);"],
+    [C, "return { bytes: raw, text };", "return { bytes: raw as Uint8Array, text };"],
+  ]],
+  ["empty result accepted", [[C, "raw.length < 1", "raw.length < 0"]]],
+  ["73-byte result accepted", [[C, "raw.length > 72", "raw.length > 73"]]],
+  ["invalid UTF-8 accepted", [
+    [C, "new TextDecoder('utf-8', { fatal: true })", "new TextDecoder('utf-8')"],
+    [C, "if (encoder.encode(text).length !== raw.length) throw", "if (false && encoder.encode(text).length !== raw.length) throw"],
+  ]],
   ["scored with a query outstanding", [[C, "if (pending !== 0) return fail(", "if (false) return fail("]]],
   ["game stays open after finish", [[C, "if (closed) throw new Error('This game is already closed.');", "if (closed && failure) throw new Error('This game is already closed.');"]]],
 ];
@@ -55,6 +74,7 @@ const evidence = {
   baselinePassed: 0,
   baselineBuildPassed: false,
   validationCommand: 'npm run build',
+  baselineBundle: null,
   sources: Object.fromEntries(Object.entries(originals).map(([file, text]) => [file, digest(text)])),
   testsSha256: Object.fromEntries(TESTS.map((file) => [file, digest(readFileSync(join(root, file), 'utf8'))])),
   runnerSha256: digest(readFileSync(fileURLToPath(import.meta.url), 'utf8')),
@@ -68,6 +88,16 @@ const evidence = {
 function requireBuild(label) {
   const result = spawnSync('npm', ['run', 'build'], { cwd: temporary, encoding: 'utf8', timeout: 300_000, maxBuffer: 16 * 1024 * 1024 });
   if (result.error || result.status !== 0) throw new Error(`${label} did not typecheck and build: ${result.error ?? result.stdout + result.stderr}`);
+}
+
+function productionBundle() {
+  const assets = join(temporary, 'dist', 'assets');
+  const candidates = readdirSync(assets)
+    .filter((name) => /^index-[A-Za-z0-9_-]+\.js$/.test(name))
+    .map((name) => join(assets, name))
+    .filter((file) => statSync(file).isFile());
+  if (candidates.length !== 1) throw new Error(`Expected one production index bundle; found ${candidates.length}.`);
+  return { file: candidates[0].slice(temporary.length + 1), sha256: digest(readFileSync(candidates[0])) };
 }
 
 function runTests() {
@@ -94,6 +124,8 @@ try {
   symlinkSync(join(root, 'node_modules'), join(temporary, 'node_modules'), 'dir');
   requireBuild('Baseline');
   evidence.baselineBuildPassed = true;
+  const baselineBundle = productionBundle();
+  evidence.baselineBundle = baselineBundle;
   const baseline = runTests();
   if (baseline.code !== 0 || baseline.report.numPassedTests < 1) throw new Error('Baseline tests must pass before checking mutations.');
   evidence.baselinePassed = baseline.report.numPassedTests;
@@ -106,6 +138,8 @@ try {
       writeFileSync(join(temporary, file), current.replace(before, after));
     }
     requireBuild(`Mutation ${name}`);
+    const mutatedBundle = productionBundle();
+    if (mutatedBundle.sha256 === baselineBundle.sha256) throw new Error(`Mutation ${name} did not change the production bundle.`);
     const result = runTests();
     if (result.code === 0) throw new Error(`SURVIVED: ${name}`);
     const owner = result.failedAssertions.find((test) => test.name.endsWith(owners[name]));
@@ -119,6 +153,8 @@ try {
       otherFailures: result.failedAssertions.filter((t) => t !== owner).map((t) => t.name),
       typecheckPassed: true,
       buildPassed: true,
+      baselineBundleSha256: baselineBundle.sha256,
+      mutatedBundleSha256: mutatedBundle.sha256,
       mutatedSha256: Object.fromEntries(edits.map(([file]) => [file, digest(readFileSync(join(temporary, file), 'utf8'))])),
       killed: true,
     });
@@ -126,11 +162,15 @@ try {
   }
   restoreAll();
   requireBuild('Restoration');
+  const restoredBundle = productionBundle();
   const restored = runTests();
   evidence.restoredPassed = restored.report.numPassedTests;
   evidence.restored = restored.code === 0 && evidence.restoredPassed === evidence.baselinePassed
     && Object.entries(originals).every(([file, text]) => digest(readFileSync(join(temporary, file), 'utf8')) === digest(text)
       && digest(readFileSync(join(root, file), 'utf8')) === digest(text));
+  evidence.restoredBundle = restoredBundle;
+  evidence.restoredBundleMatchesBaseline = restoredBundle.sha256 === baselineBundle.sha256;
+  evidence.restored &&= evidence.restoredBundleMatchesBaseline;
   if (!evidence.restored) throw new Error('The restored tests or original source integrity check failed.');
   evidence.allKilled = evidence.mutations.length === mutations.length;
   console.log(`All ${mutations.length} challenger and checker mutations were detected by executed tests; restored source passes ${evidence.restoredPassed} tests.`);

@@ -2,7 +2,7 @@
 
 ## What It Is
 
-bcrypt is a password hashing function designed by Niels Provos and David Mazières (1999), built on the Blowfish cipher with a deliberately slow and adaptive cost factor. Its "cost" is literally an exponent: after one salted key expansion, Eksblowfish runs 2^cost iterations with two key expansions each. Cost 6 runs 64 iterations and makes 129 expansion calls. Cost 7 runs 128 iterations and makes 257 calls. [Original key schedule](https://www.usenix.org/legacy/events/usenix99/provos/provos_html/node4.html). It is a widely deployed password hashing scheme: Rails' `has_secure_password` depends on bcrypt, PHP's `PASSWORD_DEFAULT` currently aliases bcrypt, Node.js applications commonly use `bcrypt` or `bcryptjs`, and OpenBSD uses bcrypt as its default password hash. On Linux, bcrypt (`$2b$`) is supported through libxcrypt but is *not* the `/etc/shadow` default — most distributions use SHA-512-crypt (`$6$`), and Debian 11+, Ubuntu 22.04+, and Fedora 35+ default to yescrypt (`$y$`). Its adaptive cost factor allows security to be maintained as hardware improves without changing the stored hash format. The security model is one-way: hashes cannot be reversed, only verified.
+bcrypt is a password hashing function designed by Niels Provos and David Mazières (1999), built on the Blowfish cipher with a deliberately slow and adaptive cost factor. Its cost is an exponent: after one salted key expansion, Eksblowfish runs 2^cost rounds with two ExpandKey calls per round. Cost 6 runs 64 rounds and makes 129 expansion calls; cost 7 runs 128 rounds and makes 257 calls. [Original key schedule](https://www.usenix.org/legacy/events/usenix99/provos/provos_html/node4.html). It is a widely deployed password hashing scheme: Rails' `has_secure_password` depends on bcrypt, PHP's `PASSWORD_DEFAULT` currently aliases bcrypt, Node.js applications commonly use `bcrypt` or `bcryptjs`, and OpenBSD uses bcrypt as its default password hash. On Linux, bcrypt (`$2b$`) is supported through libxcrypt but is *not* the `/etc/shadow` default — most distributions use SHA-512-crypt (`$6$`), and Debian 11+, Ubuntu 22.04+, and Fedora 35+ default to yescrypt (`$y$`). Its adaptive cost factor allows security to be maintained as hardware improves without changing the stored hash format. The security model is one-way: hashes cannot be reversed, only verified.
 
 ## When to Use It
 
@@ -21,12 +21,13 @@ bcrypt is a password hashing function designed by Niels Provos and David Mazièr
 
 Six exhibits:
 
-1. **Anatomy** — color-annotated bcrypt output (version/cost/salt/hash), plus a "Why bcrypt is slow" panel that **executes the real Eksblowfish key schedule** at a cost you pick: the grid and round counter are driven by rounds that genuinely completed, so raising the cost by one doubles the iteration count. Plus an interactive **72-byte-limit** demo where two long passwords that share a 72-byte prefix cross-verify.
+1. **Anatomy** — color-annotated bcrypt output (version/cost/salt/hash), plus a "Why bcrypt is slow" panel that **executes the real Eksblowfish key schedule** at a cost you pick: the grid and round counter are driven by rounds that genuinely completed, so raising the cost by one doubles the round count. Plus an interactive **bcryptjs 3.0.3 72-byte-limit** demo where two long passwords that share a 72-byte prefix cross-verify.
 2. **Hash Generator** — live cost slider with real timing.
-3. **Benchmark** — cost factors 8–14 with a 250 ms reference for this browser. Equal work factors give equal iteration counts on different hardware. Elapsed time and monetary cost can differ. For a legacy bcrypt deployment, OWASP recommends a cost of at least 10. Measure login latency and capacity under concurrent production load when choosing a setting. [OWASP password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#bcrypt).
+3. **Benchmark** — cost factors 8–14 with a 250 ms reference for this browser. Equal work factors give equal Eksblowfish round counts on different hardware; elapsed time and monetary cost can differ. All displayed timings and estimates are local to the named browser model and assumptions, not portable attack costs. For a legacy bcrypt deployment, OWASP recommends a cost of at least 10. Measure login latency and capacity under concurrent production load when choosing a setting. [OWASP password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#bcrypt).
 4. **Verify** — timing-safe comparison framed as a *secondary* hardening (slowness + salt is the headline), with a choice between measuring real microsecond timings over thousands of trials or a clearly-labeled simulated/exaggerated leak.
 5. **Alternatives** — algorithm comparison table (bcrypt vs Argon2id vs scrypt vs PBKDF2 vs MD5) with inline definitions for terms like *timing oracle* and *PRF*.
 6. **Attack Demo** — plaintext vs unsalted MD5 vs bcrypt, attacked for real. The MD5 scenario builds an **actual precomputed lookup table** (MD5 of every word in the bundled common-password list) and recovers accounts by lookup — an account whose password is not in the list genuinely survives. The bcrypt scenario runs an **actual dictionary attack**: every guess is a real `bcrypt.compare` against a real stored hash, and the panel reports the attempts that executed and the rate measured. A **cost-downgrade selector** re-hashes the database at cost 4, 8, or 12 and reruns the identical attack, so the cost factor is the only variable — at cost 4 the list finishes in seconds and the weak accounts fall; at cost 12 the same attack barely starts. alice/eve share a password so salting's effect is visible at a glance.
+7. **Challenge** — write a Python recovery program and measure exact finite-dictionary predictions against fresh MD5 and bcrypt records.
 
 A rainbow table would store only chain endpoints and trade memory for lookup time; this exhibit stores every pair, which is the simplest precomputation and enough to make the point about salts.
 
@@ -34,7 +35,7 @@ Every hash is **real, computed in your browser** — never simulated, and no pro
 
 ## What Can Go Wrong
 
-- **72-byte input limit:** this lab uses bcryptjs, which processes the first 72 UTF-8 bytes. For new and changed passwords, reject over-limit inputs before hashing so the accepted credential matches what the user supplied. [bcryptjs input limit](https://github.com/dcodeIO/bcrypt.js#security-considerations).
+- **72-byte input limit:** this lab uses bcryptjs 3.0.3, which processes the first 72 UTF-8 bytes. The ordinary generator rejects over-limit inputs before hashing so the accepted credential matches what the user supplied; the Anatomy exhibit deliberately demonstrates the library behavior. Historical bcrypt versions and other implementations have had different limits. [bcryptjs input limit](https://github.com/dcodeIO/bcrypt.js#security-considerations).
 - **Null-byte truncation:** some bcrypt implementations truncate at the first NUL byte, silently weakening passwords that contain one.
 - **Cost factor set too low:** a cost that was safe years ago becomes cheap to brute-force as hardware improves, so it must be raised over time.
 - **Cost factor set too high:** an excessive cost can turn login into a denial-of-service vector under load.
@@ -56,6 +57,20 @@ cd crypto-lab-bcrypt-forge
 npm install
 npm run dev
 ```
+
+## Build & Verify
+
+```bash
+npm test                         # colocated TypeScript unit and reading tests
+npm run test:python              # native Python kit and shared fixtures
+npm run build                    # maintenance checks, TypeScript, production Vite build
+npm run test:a11y                # production browser, claims, Challenge, and accessibility gates
+npm run test:student-mutations   # Tier A challenger/checker mutations
+```
+
+The `python/` kit contains the native oracle, runner, starter, worked solution,
+shared hash fixtures, and its one pinned dependency. The browser panel links a
+ZIP built from this directory.
 
 ## Related Demos
 
@@ -89,17 +104,28 @@ Your site will be published at:
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
 
-## Attack Challenge
+## Challenge
 
-Students write their own password cracker in JavaScript, in the shared Crypto
-Lab student runner (`crypto-lab-hidden-bit`, pinned at a reviewed commit). Each
-game leaks one record of a password from the lab's common-password list, and
-the program has 1,000 work units of hashing: an MD5 costs 1, a bcrypt hash at
-cost c costs 2^c.
+Students write `def recover(oracle) -> bytes:` in Python using the shared Crypto
+Lab panel and dedicated Worker runner pinned at an immutable release. Each game
+leaks a fresh record for a password drawn uniformly from the lab's 229-word
+classroom list. The 1,000-unit comparison is an explicit model: MD5 costs one
+unit, bcrypt cost 4 costs 16, and bcrypt cost 8 costs 256. It is not a portable
+wall-clock equivalence.
 
 - **Unsalted MD5:** the dictionary cracks every record.
 - **bcrypt, cost 4:** the same program covers 62 words, so 62/229 ≈ 27.1%.
 - **bcrypt, cost 8 (control):** 3 words, so 3/229 ≈ 1.3%.
 
-The game, the predictions and the checker's 10 tested mutations are in
+The game, predictions and Tier A mutation evidence are described in
 [docs/attack-challenge.md](docs/attack-challenge.md).
+
+## Further reading
+
+The live section and Challenge notes render from the same pinned data module.
+
+- **Anatomy and key schedule.** Niels Provos and David Mazières, “A Future-Adaptable Password Scheme,” Proceedings of the FREENIX Track: 1999 USENIX Annual Technical Conference, 1999, pp. 81–91; [official USENIX publication](https://www.usenix.org/legacy/event/usenix99/full_papers/provos/provos.pdf) (no DOI). Library ID CL18645.
+- **Local benchmark.** George Hatzivasilis, Ioannis Papaefstathiou and Charalampos Manifavas, “Password Hashing Competition - Survey and Benchmark,” IACR Cryptology ePrint Archive, Report 2015/265, 2015; [official ePrint](https://eprint.iacr.org/2015/265) (no DOI). Library ID CL471.
+- **Local benchmark.** Donghoon Chang, Arpan Jati, Sweta Mishra and Somitra Kumar Sanadhya, “Performance Analysis of Some Password Hashing Schemes,” IACR Cryptology ePrint Archive, Report 2015/139, 2015; [official ePrint](https://eprint.iacr.org/2015/139) (no DOI). Library ID CL9775.
+- **Password-hashing context.** Jos Wetzels, “Open Sesame: The Password Hashing Competition and Argon2,” IACR Cryptology ePrint Archive, Report 2016/104, 2016; [official ePrint](https://eprint.iacr.org/2016/104) (no DOI). Library ID CL256.
+- **Challenge distribution model.** Wenjie Bai and Jeremiah Blocki, “DAHash: Distribution Aware Tuning of Password Hashing Costs,” arXiv, 2021; [doi:10.48550/arXiv.2101.10374](https://doi.org/10.48550/arXiv.2101.10374). Library ID ARX-2101.10374v2.

@@ -1,55 +1,52 @@
-# Attack Challenge: crack a breached record on a budget
+# Bcrypt Forge — Challenge worksheet
 
-Worksheet for instructors and students. The challenge is the **Attack Challenge**
-section below the exhibits on the live page. It runs in the shared Crypto Lab
-student runner (`crypto-lab-hidden-bit`), pinned at a reviewed commit.
+## Game contract
 
-## The game
+Write `def recover(oracle) -> bytes:`. Return the recovered password as 1–72
+strict UTF-8 bytes.
 
-1. Each game draws one password uniformly from this lab's own 229-word
-   `COMMON_PASSWORDS` list, stores it, and leaks the record.
-2. The program has 1,000 work units of hashing. `hash(candidate)` hashes a
-   guess exactly as the record was made; bcrypt uses the record's own salt.
-3. One MD5 costs 1 unit. One bcrypt hash at cost c costs 2^c units, which is
-   how bcrypt's cost factor scales its work.
-4. **It wins by returning the password**, confirmed by re-hashing it exactly
-   as the record was made.
+- `info(None)` may be called while the game is open. It returns the breached
+  record, scheme, ordered 229-word list, modeled budget, and modeled charge per
+  candidate.
+- `hash(candidate: str)` hashes a 1–72 UTF-8-byte candidate exactly like the
+  record. A call that would cross 1,000 modeled units fails the trial closed.
+- Any invalid call, invalid return type, unawaited browser-oracle work,
+  exception, or timeout fails closed.
+- Each trial samples a fresh uniform wordlist index. bcrypt trials also create
+  a fresh record and salt. A new run samples new trials and gets a new run ID.
 
-| Exercise | Record | Units per guess | Guesses in budget |
-|---|---|---|---|
-| MD5 | unsalted MD5 | 1 | 1,000 |
-| bcrypt 4 | bcrypt, cost 4, random salt | 16 | 62 |
-| Control | bcrypt, cost 8, random salt | 256 | 3 |
+The checker decodes the returned bytes strictly and re-hashes them under the
+actual record. Recovery succeeds only when that comparison matches. The page
+reports successes, N, success rate, and a Wilson 95% interval from that run.
 
-## Predictions, worked out before the code
+## Derive before running
 
-The worked program tries the list in order while the budget lasts.
+The ordered dictionary program has exact finite success rates:
 
-| Exercise | Predicted success |
-|---|---|
-| MD5 | 1: all 229 words fit in 229 units |
-| bcrypt 4 | 62/229 ≈ 27.1% |
-| Control (bcrypt 8) | 3/229 ≈ 1.3% |
+- unsalted MD5: `229/229 = 1`;
+- bcrypt cost 4: `floor(1000/16) / 229 = 62/229`;
+- bcrypt cost 8: `floor(1000/256) / 229 = 3/229`.
 
-Salt and cost protect against different things. Salt stops one precomputed
-table from serving every record in a breach. Cost makes each guess expensive.
-Neither helps a password that is in the dictionary and early in the order.
+These are coverage probabilities for this uniform classroom distribution and
+declared symbolic charges. They are not universal password probabilities,
+wall-clock attack costs, or hardware benchmarks. A useful negative control
+returns the first word without hashing; it succeeds exactly 1/229 in every
+construction.
 
-## How the checker is tested
+## What to explain
 
-`src/crack-challenge.test.ts` covers the following:
+1. Why an unsalted table can be reused across records but a salted bcrypt guess
+   is record-specific.
+2. Why the cost exponent changes candidate coverage under a fixed model.
+3. Why a real nonuniform password distribution or another device changes the
+   practical result without changing the finite arithmetic above.
+4. What this toy experiment does not show about production capacity, online
+   throttling, memory-hard alternatives, or credential policy.
 
-- **The index.** It is uniform by rejection.
-- **The records.** MD5 matches an independent vector, and the bcrypt records
-  verify at the stated cost.
-- **The hash oracle.** It hashes with the record's own salt, and only the
-  password wins.
-- **The budget.** Units are charged per guess and enforced, and the failure is
-  sticky. Malformed calls are refused with exact messages. No answer is scored
-  while a query is outstanding.
-- **The worked program.** It meets each boundary exactly: word 62 cracked and
-  word 63 not at cost 4; word 3 cracked and word 4 not at cost 8.
+## Further reading
 
-`npm run test:student-mutations` applies 10 mutations to the challenger. Each
-must be caught by its named owning assertion. The evidence is in
-`docs/evidence/student-challenge-mutations.json` and in each CI run's artifact.
+- Niels Provos and David Mazières, “A Future-Adaptable Password Scheme,” Proceedings of the FREENIX Track: 1999 USENIX Annual Technical Conference, 1999, pp. 81–91; official USENIX publication (no DOI): https://www.usenix.org/legacy/event/usenix99/full_papers/provos/provos.pdf
+- George Hatzivasilis, Ioannis Papaefstathiou and Charalampos Manifavas, “Password Hashing Competition - Survey and Benchmark,” IACR Cryptology ePrint Archive, Report 2015/265, 2015; official ePrint (no DOI): https://eprint.iacr.org/2015/265
+- Donghoon Chang, Arpan Jati, Sweta Mishra and Somitra Kumar Sanadhya, “Performance Analysis of Some Password Hashing Schemes,” IACR Cryptology ePrint Archive, Report 2015/139, 2015; official ePrint (no DOI): https://eprint.iacr.org/2015/139
+- Wenjie Bai and Jeremiah Blocki, “DAHash: Distribution Aware Tuning of Password Hashing Costs,” arXiv, 2021; doi:10.48550/arXiv.2101.10374 — https://doi.org/10.48550/arXiv.2101.10374
+- Jos Wetzels, “Open Sesame: The Password Hashing Competition and Argon2,” IACR Cryptology ePrint Archive, Report 2016/104, 2016; official ePrint (no DOI): https://eprint.iacr.org/2016/104

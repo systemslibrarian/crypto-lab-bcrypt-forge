@@ -7,6 +7,7 @@
     "dev": "vite",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
+    "test:python": "python3 -m unittest discover -s python/tests -v",
     "test:watch": "vitest",
     "build": "npm run test:publish-request && tsc && vite build",
     "preview": "vite preview",
@@ -34,11 +35,12 @@
   "homepage": "https://systemslibrarian.github.io/crypto-lab-bcrypt-forge/",
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "crypto-lab-hidden-bit": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6"
+    "crypto-lab-hidden-bit": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.6",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"

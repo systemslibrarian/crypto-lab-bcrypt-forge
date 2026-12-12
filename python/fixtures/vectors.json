@@ -1,0 +1,23 @@
+[
+  {
+    "mode": "md5",
+    "password": "dragon",
+    "record": "8621ffdbc5698829397d97767ac13db3",
+    "candidate": "dragon",
+    "candidateRecord": "8621ffdbc5698829397d97767ac13db3"
+  },
+  {
+    "mode": "bcrypt4",
+    "password": "dragon",
+    "record": "$2b$04$abcdefghijklmnopqrstuujzhP54E3nDKxLTbGbyrFiW3EkV.7ERC",
+    "candidate": "dragon",
+    "candidateRecord": "$2b$04$abcdefghijklmnopqrstuujzhP54E3nDKxLTbGbyrFiW3EkV.7ERC"
+  },
+  {
+    "mode": "bcrypt8",
+    "password": "dragon",
+    "record": "$2b$08$abcdefghijklmnopqrstuuWwd2fBsYamWgkZcnWFBf1lLkBdWxY3K",
+    "candidate": "monkey",
+    "candidateRecord": "$2b$08$abcdefghijklmnopqrstuuD1bhQjXVcPsPNllNapB4.m3vrCrXO4C"
+  }
+]

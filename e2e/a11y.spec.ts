@@ -126,9 +126,10 @@ async function anatomyContrast(page: Page): Promise<{ label: string; ratio: numb
   });
 }
 
-for (const theme of ['dark'] as const) {
+for (const theme of ['dark', 'light'] as const) {
   test(`anatomy palette meets AA where it is drawn — ${theme} theme`, async ({ page }) => {
     await page.goto('.');
+    if (theme === 'light') await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
     await settleMotion(page);
     await awaitLiveContent(page);
 
@@ -145,11 +146,14 @@ for (const theme of ['dark'] as const) {
   });
 }
 
-test('no WCAG A/AA violations in dark theme', async ({ page }) => {
-  await page.goto('.');
-  await settleMotion(page);
-  await awaitLiveContent(page);
-  await openAllDetails(page);
-  await scan(page);
-});
+for (const theme of ['dark', 'light'] as const) {
+  test(`no WCAG A/AA violations in ${theme} theme`, async ({ page }) => {
+    await page.goto('.');
+    if (theme === 'light') await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+    await settleMotion(page);
+    await awaitLiveContent(page);
+    await openAllDetails(page);
+    await scan(page);
+  });
+}
 

@@ -141,6 +141,16 @@ test('the generated hash carries the requested cost and the work bar matches it'
   expect(await textOf(page.locator('#p2-timing'))).toMatch(/^Computed in [\d.]+ ms$/u);
 });
 
+test('the ordinary generator rejects over-limit UTF-8 instead of silently truncating', async ({ page }) => {
+  await boot(page);
+  await openPanel(page, 2);
+  await page.locator('#p2-password').fill('é'.repeat(37));
+  await page.locator('#p2-hash-btn').click();
+  await expect(page.locator('#p2-result')).toContainText('rejects passwords longer than 72 UTF-8 bytes');
+  await expect(page.locator('#p2-result .anatomy-hash')).toHaveCount(0);
+  await expect(page.locator('#p2-timing')).toBeEmpty();
+});
+
 test('a hash from Exhibit 2 verifies in Exhibit 4 — the two panels agree about one hash', async ({
   page,
 }) => {
