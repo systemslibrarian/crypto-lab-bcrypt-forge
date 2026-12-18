@@ -757,11 +757,10 @@ function runHistogram(naiveChart: HTMLElement, bcryptChart: HTMLElement, statsEl
       `<div class="status-display">` +
       `<strong>Real measurement (${TRIALS.toLocaleString()} trials each, mean µs/compare):</strong><br>` +
       `Naive early-exit loop differs by <span style="color: var(--color-invalid-text);">${leak >= 0 ? '+' : ''}${leak.toFixed(3)} µs</span> ` +
-      `between a byte-0 mismatch and a byte-59 mismatch — a small but real signal an attacker can average out over many requests.<br>` +
-      `Constant-time gap: <span style="color: var(--color-valid-text);">${ctGap.toFixed(3)} µs</span> (noise; no dependence on match length).<br>` +
+      `between the first-position and last-position mismatch samples.<br>` +
+      `Full-scan gap: <span style="color: var(--color-valid-text);">${ctGap.toFixed(3)} µs</span> (observed in this sample).<br>` +
       `<span style="font-size: 0.8125rem; color: var(--color-text-3);">` +
-      `These are genuine timings from your CPU, in microseconds. On a loopback network the signal is buried in noise — ` +
-      `which is exactly why real attacks average thousands of samples, and why you still must use constant-time compare.</span></div>`;
+      `These averages time classroom loops in this browser. They do not measure bcrypt verification or network behavior.</span></div>`;
   }
 }
 
@@ -804,10 +803,10 @@ function runSimulated(naiveChart: HTMLElement, bcryptChart: HTMLElement, statsEl
       `<div class="status-display">` +
       `<strong>⚠ Simulated / exaggerated — these bars are illustrative, not measured.</strong><br>` +
       `The naive === staircase shows the <em>shape</em> of the leak: the more leading bytes match, the longer it runs. ` +
-      `A real leak is a few nanoseconds. Switch to “Measure real timings” to see the genuine (tiny) signal.<br>` +
+      `Measured differences depend on the browser and run.<br>` +
       `<span style="font-size: 0.8125rem; color: var(--color-text-3);">` +
       `Variance — naive: <span style="color: var(--color-invalid-text);">${variance(naiveTimings).toFixed(4)}</span>, ` +
-      `constant-time: <span style="color: var(--color-valid-text);">${variance(bcryptTimings).toFixed(4)}</span> (simulated units).</span></div>`;
+      `full-scan: <span style="color: var(--color-valid-text);">${variance(bcryptTimings).toFixed(4)}</span> (simulated units).</span></div>`;
   }
 }
 

@@ -457,8 +457,8 @@
         <p class="panel__intro">
           bcrypt's <strong>headline defense is slowness + per-user salt</strong> (Exhibits 1 &amp; 3) — that is what
           survives a database breach. Constant-time comparison, shown here, is a <em>secondary</em> hardening:
-          it stops a subtler leak in <em>how</em> you compare the final hash. <code>bcrypt.compare()</code> checks a
-          password against a stored hash in constant time, closing a
+          it avoids returning at the first mismatch in the final hash comparison. <code>bcrypt.compare()</code> performs password verification,
+          including recomputing bcrypt. Its comparison loop alone cannot guarantee the timing behavior of the whole verification or prevent every
           <span class="term" tabindex="0" role="button" aria-expanded="false" aria-describedby="def-oracle">timing oracle<span class="term__tip" id="def-oracle" role="tooltip">An attacker who can measure how long a comparison takes and learn a secret from it. A naive byte-by-byte === returns faster on the first mismatch, so response time leaks how many leading bytes were guessed correctly.</span></span>.
         </p>
 
@@ -508,20 +508,19 @@
         <section class="panel-section" aria-labelledby="p4b-heading">
           <h3 id="p4b-heading" class="section-title">Timing Leak: Avoid Early-Exit Secret Comparisons</h3>
           <p style="color: var(--color-text-2); font-size: 0.875rem; margin-bottom: var(--space-3);">
-            The naive byte-by-byte loop measured below returns as soon as it hits the first mismatched byte, so it runs
-            <em>longer</em> the more leading bytes an attacker guesses correctly. That duration is a leak.
-            <code>bcrypt.compare()</code> checks every byte regardless, so its time reveals nothing.
+            The measured mode compares two classroom JavaScript loops on equal-length strings. The early-exit loop
+            can do less work when it encounters a mismatch early. The full-scan loop checks every position.
+            This chart does not time <code>bcrypt.compare()</code> or establish end-to-end timing safety.
           </p>
           <p style="color: var(--color-text-3); font-size: 0.8125rem; margin-bottom: var(--space-4);">
-            <strong>Honesty note:</strong> a real === leak on a modern CPU is a few <em>nanoseconds</em> — far too small
-            to see on a bar. Choose how to expose it:
+            Measured averages depend on the browser, device and sample. The simulated mode illustrates the loop shapes with invented durations.
           </p>
 
           <fieldset class="mode-toggle">
             <legend class="sr-only">Timing measurement mode</legend>
             <label class="mode-toggle__opt">
               <input type="radio" name="p4-timing-mode" id="p4-mode-histogram" value="histogram" checked />
-              <span><strong>Measure real timings</strong> — run 4,000 trials each and plot the histogram; the tiny leak emerges from real data.</span>
+              <span><strong>Measure real timings</strong> — run 4,000 trials per case and compare mean loop times.</span>
             </label>
             <label class="mode-toggle__opt">
               <input type="radio" name="p4-timing-mode" id="p4-mode-simulated" value="simulated" />
@@ -540,13 +539,13 @@
               <h4 style="font-size: 0.875rem; font-weight: 700; color: var(--color-invalid-text); margin-bottom: var(--space-2);">
                 Naive early-exit loop (variable timing)
               </h4>
-              <div id="p4-naive-chart" class="timing-chart" aria-label="Naive comparison timings"></div>
+              <div id="p4-naive-chart" class="timing-chart" role="group" aria-label="Early-exit classroom loop timings"></div>
             </div>
             <div>
               <h4 style="font-size: 0.875rem; font-weight: 700; color: var(--color-valid-text); margin-bottom: var(--space-2);">
-                Constant-time compare
+                Full-scan classroom loop
               </h4>
-              <div id="p4-bcrypt-chart" class="timing-chart" aria-label="Constant-time comparison timings"></div>
+              <div id="p4-bcrypt-chart" class="timing-chart" role="group" aria-label="Full-scan classroom loop timings"></div>
             </div>
           </div>
 
@@ -556,9 +555,9 @@
         <div class="callout callout--warning">
           <div class="callout__title">Why This Matters</div>
           A timing oracle recovers secrets one byte at a time by measuring comparison duration.
-          Use a constant-time comparison for any secret — <code>bcrypt.compare()</code>, HMAC tags, tokens.
-          But keep it in proportion: bcrypt's <em>defining</em> value is being deliberately slow and salted,
-          not the constant-time compare. That compare is the last mile of an already-strong scheme.
+          Use the verification function supplied by your password-hashing library. For secrets such as tags and tokens,
+          use the platform's vetted timing-safe equality primitive and review the surrounding code.
+          Bcrypt's work factor and salt address a different risk: guessing after a stored hash is exposed.
         </div>
       </div>
     </section>
