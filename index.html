@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Interactive browser-based bcrypt educational demo — hash generator, cost benchmark, timing-safe comparison, and real-world attack scenarios. Real hashes computed in a Web Worker, never simulated." />
+  <meta name="description" content="Interactive browser-based bcrypt educational demo — hash generator, cost benchmark, password verification, comparison timing, and breach scenarios. Real hashes computed in a Web Worker, never simulated." />
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#f0f4ff" media="(prefers-color-scheme: light)" />
@@ -16,12 +16,12 @@
   <!-- Open Graph / social preview -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="bcrypt Forge — Interactive Password Hashing Deep Dive" />
-  <meta property="og:description" content="Hash generator, cost-factor benchmark, timing-safe verify, and real-world breach scenarios — real bcrypt computed in your browser." />
+  <meta property="og:description" content="Hash generator, cost-factor benchmark, password verification, comparison timing, and breach scenarios — real bcrypt computed in your browser." />
   <meta property="og:url" content="https://systemslibrarian.github.io/crypto-lab-bcrypt-forge/" />
   <meta property="og:image" content="https://systemslibrarian.github.io/crypto-lab-bcrypt-forge/og-image.svg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="bcrypt Forge — Interactive Password Hashing Deep Dive" />
-  <meta name="twitter:description" content="Hash generator, cost-factor benchmark, timing-safe verify, and real-world breach scenarios — real bcrypt in your browser." />
+  <meta name="twitter:description" content="Hash generator, cost-factor benchmark, password verification, comparison timing, and breach scenarios — real bcrypt in your browser." />
   <meta name="twitter:image" content="https://systemslibrarian.github.io/crypto-lab-bcrypt-forge/og-image.svg" />
 
   <script>
@@ -164,7 +164,7 @@
     <div class="cl-hero-main">
       <h1 class="cl-hero-title">bcrypt Forge</h1>
       <p class="cl-hero-sub">Password Hashing · Adaptive Cost · Salted</p>
-      <p class="cl-hero-desc">Generate real bcrypt hashes in your browser, dissect their version/cost/salt/hash anatomy, benchmark how each cost step doubles the work, and watch salting and timing-safe verification hold up against breach and precomputed-table attacks.</p>
+      <p class="cl-hero-desc">Generate real bcrypt hashes in your browser, dissect their version/cost/salt/hash anatomy, benchmark how each cost step doubles the work, and see how salts and work factors affect password guessing after a database breach. The Verify panel compares two classroom loops to illustrate a separate timing concern.</p>
     </div>
     <aside class="cl-hero-why" aria-label="Why it matters">
       <span class="cl-hero-why-label">WHY IT MATTERS</span>
@@ -453,13 +453,14 @@
     <!-- ─────────────────────────────────────────────── PANEL 4: Verify -->
     <section class="panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4" hidden>
       <div class="panel__inner">
-        <h2 class="panel__title">Verify &amp; Timing-Safe Comparison</h2>
+        <h2 class="panel__title">Verify &amp; Comparison Timing</h2>
         <p class="panel__intro">
-          bcrypt's <strong>headline defense is slowness + per-user salt</strong> (Exhibits 1 &amp; 3) — that is what
-          survives a database breach. Constant-time comparison, shown here, is a <em>secondary</em> hardening:
-          it avoids returning at the first mismatch in the final hash comparison. <code>bcrypt.compare()</code> performs password verification,
-          including recomputing bcrypt. Its comparison loop alone cannot guarantee the timing behavior of the whole verification or prevent every
-          <span class="term" tabindex="0" role="button" aria-expanded="false" aria-describedby="def-oracle">timing oracle<span class="term__tip" id="def-oracle" role="tooltip">An attacker who can measure how long a comparison takes and learn a secret from it. A naive byte-by-byte === returns faster on the first mismatch, so response time leaks how many leading bytes were guessed correctly.</span></span>.
+          A unique salt limits reusable work, and bcrypt's work factor makes each guess more expensive after a
+          database breach (Exhibits 1 &amp; 3). During password verification, <code>bcrypt.compare()</code>
+          recomputes bcrypt and checks the resulting hash. Its final comparison scans the whole candidate
+          hash instead of returning at the first mismatch. The timing of the complete verification can
+          still vary with the surrounding code or runtime, which can create a
+          <span class="term" tabindex="0" role="button" aria-expanded="false" aria-describedby="def-oracle">timing oracle<span class="term__tip" id="def-oracle" role="tooltip">An interface whose response times can reveal information about a secret. A comparison that stops at its first mismatch can take different amounts of time for different inputs.</span></span>.
         </p>
 
         <!-- Panel A: Basic verify -->
