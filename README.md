@@ -63,7 +63,8 @@ npm run dev
 ```bash
 npm test                         # colocated TypeScript unit and reading tests
 npm run test:python              # native Python kit and shared fixtures
-npm run build                    # maintenance checks, TypeScript, production Vite build
+npm run build                    # reading and maintenance checks, TypeScript, production Vite build
+npm run reading:write            # rewrite Further reading and Related demos from src/reading.json and src/related.json
 npm run test:a11y                # production browser, claims, Challenge, and accessibility gates
 npm run test:student-mutations   # Tier A challenger/checker mutations
 ```
@@ -71,14 +72,6 @@ npm run test:student-mutations   # Tier A challenger/checker mutations
 The `python/` kit contains the native oracle, runner, starter, worked solution,
 shared hash fixtures, and its one pinned dependency. The browser panel links a
 ZIP built from this directory.
-
-## Related Demos
-
-- [crypto-lab-kdf-arena](https://systemslibrarian.github.io/crypto-lab-kdf-arena/) — HKDF, PBKDF2, scrypt, and Argon2id compared.
-- [crypto-lab-kdf-chain](https://systemslibrarian.github.io/crypto-lab-kdf-chain/) — chaining KDFs across HKDF/PBKDF2/scrypt/Argon2id.
-- [crypto-lab-phantom-vault](https://systemslibrarian.github.io/crypto-lab-phantom-vault/) — PBKDF2-SHA-256 key derivation in practice.
-- [crypto-lab-shadow-vault](https://systemslibrarian.github.io/crypto-lab-shadow-vault/) — Argon2id with ChaCha20-Poly1305 encryption.
-- [crypto-lab-hash-zoo](https://systemslibrarian.github.io/crypto-lab-hash-zoo/) — the underlying hash families and why password hashing differs.
 
 ## Architecture
 
@@ -133,10 +126,26 @@ The game, predictions and Tier A mutation evidence are described in
 
 ## Further reading
 
-The live section and Challenge notes render from the same pinned data module.
+<!-- BEGIN GENERATED FURTHER READING -->
 
-- **Anatomy and key schedule.** Niels Provos and David Mazières, “A Future-Adaptable Password Scheme,” Proceedings of the FREENIX Track: 1999 USENIX Annual Technical Conference, 1999, pp. 81–91; [official USENIX publication](https://www.usenix.org/legacy/event/usenix99/full_papers/provos/provos.pdf) (no DOI). Library ID CL18645.
-- **Local benchmark.** George Hatzivasilis, Ioannis Papaefstathiou and Charalampos Manifavas, “Password Hashing Competition - Survey and Benchmark,” IACR Cryptology ePrint Archive, Report 2015/265, 2015; [official ePrint](https://eprint.iacr.org/2015/265) (no DOI). Library ID CL471.
-- **Local benchmark.** Donghoon Chang, Arpan Jati, Sweta Mishra and Somitra Kumar Sanadhya, “Performance Analysis of Some Password Hashing Schemes,” IACR Cryptology ePrint Archive, Report 2015/139, 2015; [official ePrint](https://eprint.iacr.org/2015/139) (no DOI). Library ID CL9775.
-- **Password-hashing context.** Jos Wetzels, “Open Sesame: The Password Hashing Competition and Argon2,” IACR Cryptology ePrint Archive, Report 2016/104, 2016; [official ePrint](https://eprint.iacr.org/2016/104) (no DOI). Library ID CL256.
-- **Challenge distribution model.** Wenjie Bai and Jeremiah Blocki, “DAHash: Distribution Aware Tuning of Password Hashing Costs,” arXiv, 2021; [doi:10.48550/arXiv.2101.10374](https://doi.org/10.48550/arXiv.2101.10374). Library ID ARX-2101.10374v2.
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Anatomy and key schedule.** Niels Provos and David Mazières, “A Future-Adaptable Password Scheme,” Proceedings of the FREENIX Track: 1999 USENIX Annual Technical Conference, 1999, pp. 81–91. [Official source (no DOI)](https://www.usenix.org/legacy/event/usenix99/full_papers/provos/provos.pdf). Anatomy and key schedule: Sections 4–5 and Figures 2–3 define Eksblowfish’s initial salted expansion, the repeated key-expansion schedule and bcrypt’s adaptable cost. Challenge: Use the original salt and cost construction to distinguish reusable MD5 work from record-specific bcrypt guesses.
+- **Local benchmark.** George Hatzivasilis, Ioannis Papaefstathiou and Charalampos Manifavas, “Password Hashing Competition - Survey and Benchmark,” IACR Cryptology ePrint Archive, Report 2015/265, 2015. [Official source (no DOI)](https://eprint.iacr.org/2015/265). Local benchmark: The survey’s benchmark method shows why timing comparisons belong to a named platform and implementation.
+- **Local benchmark.** Donghoon Chang, Arpan Jati, Sweta Mishra and Somitra Kumar Sanadhya, “Performance Analysis of Some Password Hashing Schemes,” IACR Cryptology ePrint Archive, Report 2015/139, 2015. [Official source (no DOI)](https://eprint.iacr.org/2015/139). Local benchmark: The benchmark setup and methodology make the hardware, compiler, memory and repetition assumptions explicit.
+- **Password-hashing context.** Jos Wetzels, “Open Sesame: The Password Hashing Competition and Argon2,” IACR Cryptology ePrint Archive, Report 2016/104, 2016. [Official source (no DOI)](https://eprint.iacr.org/2016/104). Password-hashing context: The abstract and introduction place bcrypt in the memory-hard password-hashing and dedicated-hardware context without turning this lab into a policy ranking.
+- **Challenge distribution model.** Wenjie Bai and Jeremiah Blocki, “DAHash: Distribution Aware Tuning of Password Hashing Costs,” arXiv, 2021. [doi:10.48550/arXiv.2101.10374](https://doi.org/10.48550/arXiv.2101.10374). Challenge: The cost model and nonuniform password distributions show why this lab’s uniform 229-word rates must not be generalized to real users.
+
+<!-- END GENERATED FURTHER READING -->
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [KDF Arena](https://systemslibrarian.github.io/crypto-lab-kdf-arena/)
+- [KDF Chain](https://systemslibrarian.github.io/crypto-lab-kdf-chain/)
+- [Phantom Vault](https://systemslibrarian.github.io/crypto-lab-phantom-vault/)
+- [Shadow Vault](https://systemslibrarian.github.io/crypto-lab-shadow-vault/)
+- [Hash Zoo](https://systemslibrarian.github.io/crypto-lab-hash-zoo/)
+
+<!-- END GENERATED RELATED DEMOS -->

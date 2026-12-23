@@ -1,0 +1,20 @@
+{
+  "checkedUtc": "2026-12-11",
+  "scope": "One record for each DOI in src/reading.json. The facts are those the lab already recorded on 11 December 2026: the arXiv DOI resolved through DataCite after Crossref returned 404. Nothing was looked up again when the list moved to src/reading.json. The other four sources have no DOI and are cited by their official archives.",
+  "records": [
+    {
+      "doi": "10.48550/arXiv.2101.10374",
+      "title": "DAHash: Distribution Aware Tuning of Password Hashing Costs",
+      "authors": [
+        "Wenjie Bai",
+        "Jeremiah Blocki"
+      ],
+      "year": 2021,
+      "venue": "arXiv",
+      "catalogId": "ARX-2101.10374v2",
+      "citation": "Wenjie Bai and Jeremiah Blocki, “DAHash: Distribution Aware Tuning of Password Hashing Costs,” arXiv, 2021.",
+      "metadataSource": "DataCite",
+      "checkedUtc": "2026-12-11"
+    }
+  ]
+}

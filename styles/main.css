@@ -14,7 +14,7 @@
   --color-surface-2:    #232c40;
   --color-border:       #2a3550;
   /* Control boundaries only (text/select inputs, secondary buttons, copy buttons,
-     panel tabs, theme toggle). Those controls are filled with --color-surface /
+     the exhibit strip's cell lines, theme toggle). Those controls are filled with --color-surface /
      --color-surface-2, which sit at 1.06-1.17:1 against the panel or bar behind
      them, so the border is the sole boundary and WCAG 2.1 SC 1.4.11 requires 3:1.
      --color-border stays for decorative rules (dividers, tables, callouts). */
@@ -314,82 +314,74 @@ a:hover { text-decoration: none; }
   border-color: var(--color-primary);
 }
 
-/* ─── Sticky tab bar ────────────────────────────────────────────── */
-.tabs-sticky-bar {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background-color: var(--color-bg-2);
-  border-bottom: 1px solid var(--color-border);
+/* ─── Exhibit strip (the tab list) ───────────────────────────────── */
+/* The shared strip every lab uses. --strip-line is the cell boundary. The dark
+   --color-border-strong (#6277ac) is 4.27:1 on the page, 3.68:1 on a cell and
+   3.25:1 on a hovered cell; the light one is 3.65, 4.01 and 3.56:1. Each cell
+   draws its own top and left line; the list draws the right and bottom edge,
+   so every cell keeps a 3:1 edge. */
+.exhibit-strip { --strip-line: var(--color-border-strong); margin: 1.25rem 0; }
+.exhibit-strip[role="tablist"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
 }
-
-.panel-tabs-wrapper {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: var(--space-4) var(--space-4) 0;
+.exhibit-strip-item {
   display: flex;
-  gap: var(--space-1);
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.panel-tab {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  background-color: var(--color-surface);
-  color: var(--color-text-2);
-  border: 1px solid var(--color-border-strong);
-  border-bottom: none;
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  padding: var(--space-2) var(--space-4);
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  min-height: var(--tap-min);
-  white-space: nowrap;
-  /* Theme changes must apply these already-AA color pairs atomically. During
-     the former 150 ms foreground/background interpolation, the two moving
-     colors crossed at a low-contrast midpoint even though both endpoints pass. */
-  transition: none;
-  flex-shrink: 0;
-}
-.panel-tab:hover {
-  background-color: var(--color-surface-2);
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: .65rem .7rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 var(--strip-line);
+  background: var(--color-surface);
   color: var(--color-text);
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
-.panel-tab[aria-selected="true"] {
-  background-color: var(--color-bg-3);
-  color: var(--color-primary);
-  border-color: var(--color-primary);
-  border-bottom: 1px solid var(--color-bg-3);
-  position: relative;
-  z-index: 1;
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--color-text-3); font-size: .68rem; letter-spacing: .08em; }
+.exhibit-strip-item:hover { background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)); }
+/* Inside the cell: the list clips its children, so the page-wide ring drawn
+   2px outside would be cut off on the outer cells. */
+.exhibit-strip-item:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; border-radius: 0; }
+.exhibit-strip-item[aria-selected="true"] { border-bottom-color: var(--color-primary); }
+.exhibit-strip-item[aria-selected="true"] .exhibit-strip-num { color: var(--color-primary); }
+@media (max-width: 760px) {
+  .exhibit-strip[role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip[role="tablist"] > .exhibit-strip-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
-
-.panel-tab__num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px; height: 22px;
-  background-color: var(--color-border);
-  border-radius: 50%;
-  font-size: 0.75rem;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.panel-tab[aria-selected="true"] .panel-tab__num {
-  background-color: var(--color-primary-strong);
-  color: #fff;
+@media (forced-colors: active) {
+  .exhibit-strip-item[aria-selected="true"] { border-bottom-color: Highlight; }
 }
 
 /* ─── Panels / Main ──────────────────────────────────────────────── */
-.site-main {
+/* The one content column: the hero, the callout, the strip, <main> and the three
+   blocks after it all take their left and right edges from here. */
+.page-column {
   max-width: 1200px;
   margin: 0 auto;
-  padding: var(--space-4) var(--space-4) var(--space-12);
+  padding: 0 var(--space-4);
 }
+
+/* A linked target lands just under the sticky top bar. */
+.site-main,
+#challenge { scroll-margin-top: 4.75rem; }
 
 .panel {
   background-color: var(--color-bg-3);
@@ -1096,24 +1088,7 @@ a:hover { text-decoration: none; }
 }
 
 @media (max-width: 480px) {
-  /* Hide the label visually to keep the tab bar compact, but keep it in the
-     accessibility tree so screen readers still announce the panel name. */
-  .panel-tab__label {
-    position: absolute;
-    width: 1px; height: 1px;
-    padding: 0; margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-  .panel-tab {
-    padding: var(--space-2) var(--space-3);
-    justify-content: center;
-  }
-  .site-main {
-    padding: var(--space-3) var(--space-3) var(--space-8);
-  }
+  .page-column { padding: 0 var(--space-3); }
 }
 
 /* ─── Two column layout ──────────────────────────────────────────── */
@@ -1126,13 +1101,42 @@ a:hover { text-decoration: none; }
   min-width: 0;
 }
 
-/* ─── Scripture footer ───────────────────────────────────────────── */
-.scripture-footer {
-  text-align: center;
-  padding: 1.5rem;
-  font-size: 0.85rem;
-  margin-top: 2rem;
-  color: var(--color-text-2);
+/* ─── The end of the page: Further reading, Related demos, the verse ─ */
+/* The shared rules every lab uses. All three follow <main> inside .page-column,
+   so they share the exhibits' column. */
+#further-reading,
+.related-demos,
+.scripture-footer { box-sizing: border-box; }
+#further-reading {
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+#further-reading h2,
+.related-demos h2 { margin: 0 0 .5rem; font-size: 1.3rem; line-height: 1.3; }
+#further-reading > p { margin: 0 0 .85rem; color: var(--color-text-2); line-height: 1.55; }
+#further-reading ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.25rem; }
+#further-reading li { margin: 0; line-height: 1.55; overflow-wrap: anywhere; }
+#further-reading a { text-decoration: underline; text-underline-offset: .15em; }
+.related-demos { margin: 0 0 1.5rem; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.related-demos li { margin: 0; }
+.related-demos a {
+  display: inline-block;
+  padding: .4rem .75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+.related-demos a:hover,
+.related-demos a:focus-visible { border-color: var(--color-primary); text-decoration: underline; }
+.scripture-footer { margin: 0; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--color-border); color: var(--color-text-2); text-align: center; }
+.scripture-footer p { margin: .35rem 0; line-height: 1.55; }
+@media (max-width: 480px) {
+  #further-reading { padding: 1rem .9rem .85rem; }
 }
 
 /* ─── Verification display (Exhibit 4) ───────────────────────────── */
@@ -1250,13 +1254,8 @@ a:hover { text-decoration: none; }
 #challenge.student-workspace button { background-image: none; }
 #challenge.student-workspace select { appearance: auto; background-image: none; }
 
-body .challenge-callout,
-.lecture-reading {
-  width: min(1120px, calc(100% - 2rem));
-  margin-inline: auto;
-}
 body .challenge-callout {
-  margin-block: 0 1.25rem;
+  margin: 0 0 1.25rem;
   padding: 0.75rem 1rem;
   border: 1px solid var(--color-border);
   border-left: 4px solid var(--color-primary);
@@ -1266,15 +1265,3 @@ body .challenge-callout {
 }
 body .challenge-callout a { color: var(--color-primary); }
 .challenge-callout { --accent: var(--color-primary); }
-.lecture-reading {
-  margin-block: 1.5rem;
-  padding: clamp(1rem, 3vw, 2rem);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-.lecture-reading h2 { margin-top: 0; }
-.lecture-reading li + li { margin-top: 0.9rem; }
-.lecture-reading a { text-decoration: underline; text-underline-offset: 0.15em; }
-.reading-refs { display: block; color: var(--color-primary); font-weight: 700; }
-.reading-why { margin: 0.25rem 0 0; color: var(--color-text-2); }

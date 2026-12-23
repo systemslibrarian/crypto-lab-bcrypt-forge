@@ -1,0 +1,54 @@
+[
+  {
+    "label": "Anatomy and key schedule",
+    "citation": "Niels Provos and David Mazières, “A Future-Adaptable Password Scheme,” Proceedings of the FREENIX Track: 1999 USENIX Annual Technical Conference, 1999, pp. 81–91.",
+    "doi": null,
+    "officialSource": "https://www.usenix.org/legacy/event/usenix99/full_papers/provos/provos.pdf",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "Published by USENIX without a DOI; the link is the official USENIX copy.",
+    "catalogId": "CL18645",
+    "checkedUtc": "2026-12-11",
+    "note": "Anatomy and key schedule: Sections 4–5 and Figures 2–3 define Eksblowfish’s initial salted expansion, the repeated key-expansion schedule and bcrypt’s adaptable cost. Challenge: Use the original salt and cost construction to distinguish reusable MD5 work from record-specific bcrypt guesses."
+  },
+  {
+    "label": "Local benchmark",
+    "citation": "George Hatzivasilis, Ioannis Papaefstathiou and Charalampos Manifavas, “Password Hashing Competition - Survey and Benchmark,” IACR Cryptology ePrint Archive, Report 2015/265, 2015.",
+    "doi": null,
+    "officialSource": "https://eprint.iacr.org/2015/265",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "An IACR Cryptology ePrint Archive report without a DOI; the link is its official archive page.",
+    "catalogId": "CL471",
+    "checkedUtc": "2026-12-11",
+    "note": "Local benchmark: The survey’s benchmark method shows why timing comparisons belong to a named platform and implementation."
+  },
+  {
+    "label": "Local benchmark",
+    "citation": "Donghoon Chang, Arpan Jati, Sweta Mishra and Somitra Kumar Sanadhya, “Performance Analysis of Some Password Hashing Schemes,” IACR Cryptology ePrint Archive, Report 2015/139, 2015.",
+    "doi": null,
+    "officialSource": "https://eprint.iacr.org/2015/139",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "An IACR Cryptology ePrint Archive report without a DOI; the link is its official archive page.",
+    "catalogId": "CL9775",
+    "checkedUtc": "2026-12-11",
+    "note": "Local benchmark: The benchmark setup and methodology make the hardware, compiler, memory and repetition assumptions explicit."
+  },
+  {
+    "label": "Password-hashing context",
+    "citation": "Jos Wetzels, “Open Sesame: The Password Hashing Competition and Argon2,” IACR Cryptology ePrint Archive, Report 2016/104, 2016.",
+    "doi": null,
+    "officialSource": "https://eprint.iacr.org/2016/104",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "An IACR Cryptology ePrint Archive report without a DOI; the link is its official archive page.",
+    "catalogId": "CL256",
+    "checkedUtc": "2026-12-11",
+    "note": "Password-hashing context: The abstract and introduction place bcrypt in the memory-hard password-hashing and dedicated-hardware context without turning this lab into a policy ranking."
+  },
+  {
+    "label": "Challenge distribution model",
+    "citation": "Wenjie Bai and Jeremiah Blocki, “DAHash: Distribution Aware Tuning of Password Hashing Costs,” arXiv, 2021.",
+    "doi": "10.48550/arXiv.2101.10374",
+    "catalogId": "ARX-2101.10374v2",
+    "checkedUtc": "2026-12-11",
+    "note": "Challenge: The cost model and nonuniform password distributions show why this lab’s uniform 229-word rates must not be generalized to real users."
+  }
+]

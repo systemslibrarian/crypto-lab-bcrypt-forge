@@ -13,7 +13,6 @@ import {
 } from './exhibits.ts';
 import 'crypto-lab-hidden-bit/experiments/style.css';
 import { mountCrackChallenge } from './student-challenge.ts';
-import { readingSectionMarkup } from './reading';
 
 // ─── Announcement helper ──────────────────────────────────────────
 
@@ -50,6 +49,17 @@ function syncToggleButton(btn: HTMLButtonElement, dark: boolean): void {
 
 // ─── Panel navigation ─────────────────────────────────────────────
 
+/**
+ * A pointer click on a cell of the exhibit strip brings the top of the panel it opened to just
+ * under the sticky top bar. Keyboard activation (Enter or Space, a click with `detail` 0) and the
+ * arrow keys do not scroll, so the focused tab stays in view.
+ */
+function showPanelTop(panel: HTMLElement | undefined): void {
+  if (!panel) return;
+  const bar = document.querySelector<HTMLElement>('.cl-topbar')?.offsetHeight ?? 0;
+  window.scrollTo({ top: Math.max(0, panel.getBoundingClientRect().top + window.scrollY - bar - 12) });
+}
+
 function initPanelNav(onChoose: (index: number) => void = () => {}): (index: number) => void {
   const tabs = document.querySelectorAll<HTMLButtonElement>('.panel-tab');
   const panels = document.querySelectorAll<HTMLElement>('.panel');
@@ -64,11 +74,15 @@ function initPanelNav(onChoose: (index: number) => void = () => {}): (index: num
       panel.hidden = i !== index;
       if (i === index) panel.setAttribute('tabindex', '-1');
     });
-    announce(`Panel ${index + 1}: ${tabs[index]?.textContent?.trim() ?? ''}`);
+    announce(`Panel ${index + 1}: ${tabs[index]?.querySelector('.panel-tab__label')?.textContent ?? ''}`);
   }
 
   tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => { activateTab(i); onChoose(i); });
+    tab.addEventListener('click', (e) => {
+      activateTab(i);
+      onChoose(i);
+      if (e.detail > 0) showPanelTop(panels[i]);
+    });
     tab.addEventListener('keydown', (e) => {
       let next = i;
       if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
@@ -104,15 +118,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const host = document.getElementById('challenge-host');
   if (!host) throw new Error('Challenge host is missing.');
   mountCrackChallenge(host);
-
-  const main = document.getElementById('main-content');
-  if (!main) throw new Error('Main content is missing.');
-  const reading = document.createElement('section');
-  reading.id = 'lecture-reading';
-  reading.className = 'lecture-reading';
-  reading.setAttribute('aria-labelledby', 'lecture-reading-title');
-  reading.innerHTML = readingSectionMarkup();
-  main.insertAdjacentElement('afterend', reading);
 
   const challengeHashes = new Set(['#challenge', '#attack-challenge', '#student-adversary']);
   const CHALLENGE_TAB = 6;
