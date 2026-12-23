@@ -141,7 +141,7 @@ export function mountCrackChallenge(host: HTMLElement): void {
       steps: [
         'Before you run any code, work out how many guesses 1,000 units pay for at 1, 16 and 256 units per guess.',
         'Run the same program on all three constructions, with at least 100 games each.',
-        'Compare each measured rate and its Wilson interval with 1, 62/229 and 3/229.',
+        'Compare each measured rate and its Wilson interval with your prediction from step 1.',
         'Explain why a salt makes each bcrypt guess useful for one record only, and why the cost changes the number of guesses.',
         'Discuss why real passwords are not equally likely, and why these rates are not real cracking times.',
       ],

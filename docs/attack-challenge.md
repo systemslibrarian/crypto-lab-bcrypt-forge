@@ -13,8 +13,8 @@ strict UTF-8 bytes.
   the budget. A call that would cross 1,000 modeled units fails the trial
   closed.
 - Any invalid call, invalid return type, unawaited browser-oracle work,
-  exception, or timeout (4 seconds per game on the page) fails closed, also
-  when the program catches the error.
+  exception, or timeout (4 seconds per game, on the page and in the kit)
+  fails closed, also when the program catches the error.
 - Each trial samples a fresh uniform wordlist index with crypto randomness.
   bcrypt trials also create a fresh record and salt. A new run samples new
   trials and gets a new run ID.

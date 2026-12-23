@@ -45,29 +45,34 @@ by itself (for example with the `bcrypt` package that this kit installs), it
 steps outside this model, and its rate no longer measures the budget.
 
 A game ends with an error, never a win, if a call would go over the budget, a
-call or the answer has the wrong type or length, or your program raises an
-exception. The first broken rule ends the game, even when your program catches
-the error. On the page, one game may also run for at most 4 seconds; the kit
-has no time limit.
+call or the answer has the wrong type or length, your program raises an
+exception, or one game takes more than 4 seconds of your program's own time (the
+game's own hashing is not counted). The first broken rule ends the game, even
+when your program catches the error. As on the page, an error stops the whole
+run and gives no success rate.
 
-## Predictions
+As on the page, your program runs in its own Python process and reaches the
+game only through `oracle`. The game, its record check and its budget stay in
+the process of `run_game.py`.
 
-For a program that hashes the list in order through `oracle.hash` until the
-budget runs out, the expected success rates are:
+## Predict before you run
 
-- unsalted MD5: 229/229 = 1, because all 229 words fit in 1,000 units;
-- bcrypt cost 4: 62/229, about 27.1%, because 1,000 units pay for 62 guesses;
-- bcrypt cost 8: 3/229, about 1.3%, because 1,000 units pay for 3 guesses.
+Work out your prediction first, as the page asks: how many `oracle.hash` calls
+fit in 1,000 units at 1, 16 and 256 units per call, and what share of the 229
+words is that? Then run the same program on all three constructions and compare
+the measured rate with your prediction. The worked program and its expected
+rates are under "Show solution" in the Challenge tab of the page.
 
-The rate in one batch of games varies around these values. They describe only
-this list of equally likely words and this budget, not real cracking speed.
+The rate in one batch of games varies around the expected value. The expected
+values describe only this list of equally likely words and this budget, not real
+cracking speed.
 
 ## What is in the kit
 
 - `starters/recover.py`: the starting program from the page.
 - `solutions/dictionary.py`: the worked program, with comments.
-- `run_game.py`: plays fresh games and prints the success rate with its 95%
-  Wilson interval.
+- `run_game.py`: runs your program in a separate Python process, plays fresh
+  games and prints the success rate with its 95% Wilson interval.
 - `oracle.py` and `labkit/`: the games, the word list and the byte helpers.
 - `fixtures/vectors.json`: hash values that the page's tests and the kit's
   tests both reproduce.
