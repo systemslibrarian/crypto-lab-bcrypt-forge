@@ -5,15 +5,24 @@
 Write `def recover(oracle) -> bytes:`. Return the recovered password as 1–72
 strict UTF-8 bytes.
 
-- `info(None)` may be called while the game is open. It returns the breached
-  record, scheme, ordered 229-word list, modeled budget, and modeled charge per
-  candidate.
+- `info(None)` is free and may be called while the game is open. It returns
+  the breached record, scheme, ordered 229-word list, modeled budget, and
+  modeled charge per candidate.
 - `hash(candidate: str)` hashes a 1–72 UTF-8-byte candidate exactly like the
-  record. A call that would cross 1,000 modeled units fails the trial closed.
+  record. The candidate is checked first (a lone surrogate is refused), then
+  the budget. A call that would cross 1,000 modeled units fails the trial
+  closed.
 - Any invalid call, invalid return type, unawaited browser-oracle work,
-  exception, or timeout fails closed.
-- Each trial samples a fresh uniform wordlist index. bcrypt trials also create
-  a fresh record and salt. A new run samples new trials and gets a new run ID.
+  exception, or timeout (4 seconds per game on the page) fails closed, also
+  when the program catches the error.
+- Each trial samples a fresh uniform wordlist index with crypto randomness.
+  bcrypt trials also create a fresh record and salt. A new run samples new
+  trials and gets a new run ID.
+- The budget counts only `hash` calls. A record's salt is public, so a program
+  could hash words by itself and step outside the model: for example, a short
+  bcrypt written in JavaScript and reached through `import js` can try the whole
+  list at cost 4 within the time limit. The predictions below are for programs
+  that hash only through the oracle.
 
 The checker decodes the returned bytes strictly and re-hashes them under the
 actual record. Recovery succeeds only when that comparison matches. The page
@@ -21,7 +30,8 @@ reports successes, N, success rate, and a Wilson 95% interval from that run.
 
 ## Derive before running
 
-The ordered dictionary program has exact finite success rates:
+For the ordered dictionary program, the expected success rates are exact
+fractions (one batch of games varies around them):
 
 - unsalted MD5: `229/229 = 1`;
 - bcrypt cost 4: `floor(1000/16) / 229 = 62/229`;
@@ -30,13 +40,14 @@ The ordered dictionary program has exact finite success rates:
 These are coverage probabilities for this uniform classroom distribution and
 declared symbolic charges. They are not universal password probabilities,
 wall-clock attack costs, or hardware benchmarks. A useful negative control
-returns the first word without hashing; it succeeds exactly 1/229 in every
-construction.
+returns the first word without hashing; its expected success rate is 1/229 in
+every construction.
 
 ## What to explain
 
 1. Why an unsalted table can be reused across records but a salted bcrypt guess
-   is record-specific.
+   is record-specific. (The game charges every guess, so it does not measure
+   this reuse.)
 2. Why the cost exponent changes candidate coverage under a fixed model.
 3. Why a real nonuniform password distribution or another device changes the
    practical result without changing the finite arithmetic above.

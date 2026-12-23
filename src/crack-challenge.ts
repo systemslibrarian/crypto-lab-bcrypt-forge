@@ -9,7 +9,8 @@ export const BUDGET = 1000;
 export const UNITS: Record<CrackMode, number> = { md5: 1, bcrypt4: 16, bcrypt8: 256 };
 const COST: Record<CrackMode, number> = { md5: 0, bcrypt4: 4, bcrypt8: 8 };
 const encoder = new TextEncoder();
-const decoder = new TextDecoder('utf-8', { fatal: true });
+// ignoreBOM keeps a leading U+FEFF as text, as Python's strict UTF-8 decoder does in the kit.
+const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 export interface CrackPlatform {
   randomBytes(length: number): Uint8Array;
@@ -53,7 +54,10 @@ function passwordBytes(raw: unknown): { bytes: Uint8Array; text: string } {
 
 function validCandidate(raw: unknown): raw is string {
   if (typeof raw !== 'string') return false;
-  const length = encoder.encode(raw).length;
+  const bytes = encoder.encode(raw);
+  // A lone surrogate is not text: TextEncoder would silently replace it, and the kit refuses it.
+  if (decoder.decode(bytes) !== raw) return false;
+  const length = bytes.length;
   return length >= 1 && length <= 72;
 }
 
@@ -130,11 +134,11 @@ export async function createCrackChallenge(
       if (pending !== 0) return fail(new Error('Wait for every oracle query before returning an answer.'));
       closed = true;
       const won = mode === 'md5' ? md5(guess) === record : bcrypt.compareSync(guess, record);
-      transcript.push({ method: 'hash', input: `${guesses} guess${guesses === 1 ? '' : 'es'}`, output: `${spent} of ${BUDGET} modeled units` });
+      transcript.push({ method: 'all hash calls', input: `${guesses} guess${guesses === 1 ? '' : 'es'}`, output: `${spent} of ${BUDGET} work units used` });
       return {
         won,
         title: won ? 'Password recovered and confirmed by re-hashing' : 'Returned bytes do not match the record',
-        detail: won ? 'The returned UTF-8 bytes reproduce the breached record.' : 'Try a different search within the declared budget.',
+        detail: won ? 'Your answer, hashed again, gives exactly this record.' : 'Your answer, hashed again, gives a different record.',
         queries: transcript.map((q) => ({ ...q })),
         record: { construction: mode, guesses, spent },
       };

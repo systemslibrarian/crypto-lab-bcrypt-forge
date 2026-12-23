@@ -4,12 +4,16 @@ import { expect, test, type Page } from '@playwright/test';
 const SOLUTION = `def recover(oracle) -> bytes:
     info = oracle.info(None)
     spent = 0
+    # All words are equally likely, so try them in list order.
     for word in info["wordlist"]:
+        # Stop before a guess that would go over the budget.
         if spent + info["units_per_guess"] > info["budget"]:
             break
         spent += info["units_per_guess"]
+        # Same salt and cost as the record: a match is the password.
         if oracle.hash(word) == info["record"]:
             return word.encode("utf-8")
+    # The budget is used up: the first word is now only a guess.
     return info["wordlist"][0].encode("utf-8")
 `;
 
@@ -73,6 +77,33 @@ test.describe('Python Challenge', () => {
     expect(pythonRequests).toEqual([]);
   });
 
+  test('the address follows the chosen tab, so the callout opens the Challenge again after another tab', async ({ page }) => {
+    await page.goto('.');
+    await page.locator('.challenge-callout a').click();
+    await expect(page.locator('#tab-7')).toHaveAttribute('aria-selected', 'true');
+    await page.locator('#tab-2').click();
+    await expect(page).not.toHaveURL(/#/);
+    await expect(page.locator('#challenge')).toBeHidden();
+    await page.locator('.challenge-callout a').click();
+    await expect(page.locator('#tab-7')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#student-code')).toBeVisible();
+    await page.locator('#tab-1').click();
+    await page.locator('#tab-7').click();
+    await expect(page).toHaveURL(/#challenge$/);
+    await page.locator('#tab-7').press('ArrowLeft');
+    await expect(page.locator('#tab-6')).toHaveAttribute('aria-selected', 'true');
+    await expect(page).not.toHaveURL(/#/);
+  });
+
+  test('the card asks for a prediction and the worked solution gives it', async ({ page }) => {
+    await enter(page);
+    await select(page, 'crack-bcrypt4');
+    await expect(page.locator('#student-card')).toContainText('How many words can you hash with 1,000 work units at 16 units each?');
+    await expect(page.locator('#student-card')).not.toContainText('62/229');
+    await expect(page.locator('#student-card')).toContainText('oracle.info(None) is free.');
+    await expect(page.locator('#student-worked')).toContainText('Expected success rate 62/229');
+  });
+
   test('worked Python recovery reaches the independently derived predictions', async ({ page }) => {
     await enter(page);
     await select(page, 'crack-md5');
@@ -90,6 +121,16 @@ test.describe('Python Challenge', () => {
     await page.locator('#student-code').fill(SOLUTION);
     const cost8 = await runBatch(page, 100);
     expect(cost8).toBeLessThanOrEqual(8);
+  });
+
+  test('the control without the comparison only guesses the first word', async ({ page }) => {
+    await enter(page);
+    await select(page, 'crack-md5');
+    const control = SOLUTION.replace('if oracle.hash(word) == info["record"]:', 'if oracle.hash(word) == "no record":');
+    expect(control).not.toBe(SOLUTION);
+    await page.locator('#student-code').fill(control);
+    // Chance 1/229 per game: 4 or more wins in 50 games has probability below 0.0002.
+    expect(await runBatch(page, 50)).toBeLessThanOrEqual(3);
   });
 
   test('edits retire results, no-op events preserve them, reruns are fresh, and duplicates are ignored', async ({ page }) => {
@@ -119,6 +160,7 @@ test.describe('Python Challenge', () => {
     for (const [source, message] of [
       ['def recover(oracle) -> bytes:\n    return "not bytes"\n', 'Return the password as bytes'],
       ['def recover(oracle) -> bytes:\n    oracle.hash("")\n    return b"x"\n', '1 to 72 UTF-8 bytes'],
+      ['def recover(oracle) -> bytes:\n    oracle.hash("\\ud800")\n    return b"x"\n', '1 to 72 UTF-8 bytes'],
       ["def recover(oracle) -> bytes:\n    raise ValueError('student boom')\n", 'student boom'],
     ] as const) {
       await page.locator('#student-code').fill(source);
@@ -127,6 +169,23 @@ test.describe('Python Challenge', () => {
       await expect(page.locator('#student-state')).toContainText(message);
       await expect(page.locator('#student-completed')).toHaveText('0');
     }
+    await select(page, 'crack-bcrypt8');
+    await page.locator('#student-code').fill([
+      'def recover(oracle) -> bytes:',
+      '    info = oracle.info(None)',
+      '    for word in info["wordlist"]:',
+      '        try:',
+      '            if oracle.hash(word) == info["record"]:',
+      '                return word.encode("utf-8")',
+      '        except Exception:',
+      '            pass',
+      '    return b"123456"',
+      '',
+    ].join('\n'));
+    await page.locator('#student-run').click();
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 });
+    await expect(page.locator('#student-state')).toContainText('exceed the budget of 1000 modeled work units');
+    await select(page, 'crack-md5');
     await page.locator('#student-code').fill('def recover(oracle) -> bytes:\n    while True:\n        pass\n');
     await page.locator('#student-run').click();
     await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 });

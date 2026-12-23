@@ -40,6 +40,14 @@ const owners = {
   "invalid UTF-8 accepted": "refuses malformed calls and result bytes with exact messages",
   "scored with a query outstanding": "rejects a result while a query is outstanding, and closes after finish",
   "game stays open after finish": "rejects a result while a query is outstanding, and closes after finish",
+  "info reveals the password": "discloses only the record, scheme, charge, budget and word list, and info() is free",
+  "info charges work units": "allows exactly the guesses that fit the budget: 1,000 MD5 and 62 at cost 4, with info() free",
+  "budget refuses the last guess that fits": "allows exactly the guesses that fit the budget: 1,000 MD5 and 62 at cost 4, with info() free",
+  "fixed password on the page": "draws every game\u2019s password with crypto.getRandomValues, fresh for each game",
+  "non-crypto randomness": "draws every game\u2019s password with crypto.getRandomValues, fresh for each game",
+  "lone surrogate accepted": "refuses a lone surrogate as a candidate, as the kit does",
+  "byte order mark stripped": "keeps a leading byte order mark as text, so such an answer loses instead of failing",
+  "record leaks the password": "keeps the password and the salt out of the post-game record, and explains both outcomes",
 };
 
 /** [name, [[file, before, after], ...]] — each anchor must occur exactly once. */
@@ -62,11 +70,19 @@ const mutations = [
   ["empty result accepted", [[C, "raw.length < 1", "raw.length < 0"]]],
   ["73-byte result accepted", [[C, "raw.length > 72", "raw.length > 73"]]],
   ["invalid UTF-8 accepted", [
-    [C, "new TextDecoder('utf-8', { fatal: true })", "new TextDecoder('utf-8')"],
+    [C, "new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })", "new TextDecoder('utf-8', { ignoreBOM: true })"],
     [C, "if (encoder.encode(text).length !== raw.length) throw", "if (false) throw"],
   ]],
   ["scored with a query outstanding", [[C, "if (pending !== 0) return fail(", "if (false) return fail("]]],
   ["game stays open after finish", [[C, "if (closed) throw new Error('This game is already closed.');", "if (closed && failure) throw new Error('This game is already closed.');"]]],
+  ["info reveals the password", [[C, "          wordlist: [...COMMON_PASSWORDS],", "          wordlist: [...COMMON_PASSWORDS],\n          password,"]]],
+  ["info charges work units", [[C, "if (arg !== null) return fail(new TypeError('Call info(None).'));", "if (arg !== null) return fail(new TypeError('Call info(None).'));\n        spent += 1;"]]],
+  ["budget refuses the last guess that fits", [[C, "if (spent + UNITS[mode] > BUDGET) throw", "if (spent + UNITS[mode] >= BUDGET) throw"]]],
+  ["fixed password on the page", [[C, "const password = COMMON_PASSWORDS[drawIndex(COMMON_PASSWORDS.length, platform)]!;", "const password = COMMON_PASSWORDS[platform === webPlatform ? 0 : drawIndex(COMMON_PASSWORDS.length, platform)]!;"]]],
+  ["non-crypto randomness", [[C, "randomBytes: (n) => crypto.getRandomValues(new Uint8Array(n))", "randomBytes: (n) => Uint8Array.from({ length: n }, () => Math.floor(Math.random() * 256))"]]],
+  ["lone surrogate accepted", [[C, "if (decoder.decode(bytes) !== raw) return false;", "if (false) return false;"]]],
+  ["byte order mark stripped", [[C, "{ fatal: true, ignoreBOM: true }", "{ fatal: true, ignoreBOM: false }"]]],
+  ["record leaks the password", [[C, "record: { construction: mode, guesses, spent },", "record: { construction: mode, guesses, spent, password },"]]],
 ];
 
 const evidence = {

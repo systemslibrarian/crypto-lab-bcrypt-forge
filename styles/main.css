@@ -1225,8 +1225,26 @@ a:hover { text-decoration: none; }
   --student-ok: var(--color-valid-text);
   --student-ok-bg: var(--color-valid-bg);
   --student-ok-ink: var(--color-valid-text);
+  --student-display: var(--font-sans);
+  --accent: var(--color-primary);
   margin-top: 2rem;
   min-width: 0;
+}
+/* Code fonts draw ->, <= and == as one sign that a beginner cannot type. */
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
+/* The page's inline code chip must not box the worked program or the game record. */
+#challenge pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+#challenge .student-query code { padding: 0; border: 0; background: none; border-radius: 0; }
+/* Python must keep its indentation: long lines scroll inside the editor instead of wrapping. */
+#challenge textarea#student-code { white-space: pre; overflow-wrap: normal; overflow-x: auto; }
+#challenge .experiment-header .challenge-goal { margin-bottom: 0.5rem; }
+#challenge :is(.challenge-kind, .challenge-level) {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  color: var(--color-text-2);
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 :where(#challenge.student-workspace) button { width: auto; margin-top: 0; }
 #challenge.student-workspace button { background-image: none; }
@@ -1247,6 +1265,7 @@ body .challenge-callout {
   font-weight: 700;
 }
 body .challenge-callout a { color: var(--color-primary); }
+.challenge-callout { --accent: var(--color-primary); }
 .lecture-reading {
   margin-block: 1.5rem;
   padding: clamp(1rem, 3vw, 2rem);

@@ -50,7 +50,7 @@ function syncToggleButton(btn: HTMLButtonElement, dark: boolean): void {
 
 // ─── Panel navigation ─────────────────────────────────────────────
 
-function initPanelNav(): (index: number) => void {
+function initPanelNav(onChoose: (index: number) => void = () => {}): (index: number) => void {
   const tabs = document.querySelectorAll<HTMLButtonElement>('.panel-tab');
   const panels = document.querySelectorAll<HTMLElement>('.panel');
 
@@ -68,7 +68,7 @@ function initPanelNav(): (index: number) => void {
   }
 
   tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => activateTab(i));
+    tab.addEventListener('click', () => { activateTab(i); onChoose(i); });
     tab.addEventListener('keydown', (e) => {
       let next = i;
       if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
@@ -78,6 +78,7 @@ function initPanelNav(): (index: number) => void {
       else return;
       e.preventDefault();
       activateTab(next);
+      onChoose(next);
       tabs[next]?.focus();
     });
   });
@@ -113,12 +114,19 @@ document.addEventListener('DOMContentLoaded', () => {
   reading.innerHTML = readingSectionMarkup();
   main.insertAdjacentElement('afterend', reading);
 
-  const activateTab = initPanelNav();
   const challengeHashes = new Set(['#challenge', '#attack-challenge', '#student-adversary']);
+  const CHALLENGE_TAB = 6;
+  // A tab chosen by hand keeps the address in step: the Challenge tab sets #challenge, any
+  // other tab removes it. Otherwise the callout link would not fire hashchange a second time.
+  const activateTab = initPanelNav((index) => {
+    const challengeHash = challengeHashes.has(location.hash) || location.hash.startsWith('#share=');
+    if (index === CHALLENGE_TAB && location.hash !== '#challenge') history.replaceState(null, '', '#challenge');
+    else if (index !== CHALLENGE_TAB && challengeHash) history.replaceState(null, '', location.pathname + location.search);
+  });
   const activateChallengeHash = (): void => {
     const sharedProgram = location.hash.startsWith('#share=');
     if (!sharedProgram && !challengeHashes.has(location.hash)) return;
-    activateTab(6);
+    activateTab(CHALLENGE_TAB);
     if (!sharedProgram && location.hash !== '#challenge') history.replaceState(null, '', '#challenge');
     requestAnimationFrame(() => document.getElementById('challenge')?.scrollIntoView({ block: 'start' }));
   };

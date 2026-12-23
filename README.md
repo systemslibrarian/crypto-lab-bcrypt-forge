@@ -19,7 +19,7 @@ bcrypt is a password hashing function designed by Niels Provos and David Mazièr
 
 **[systemslibrarian.github.io/crypto-lab-bcrypt-forge](https://systemslibrarian.github.io/crypto-lab-bcrypt-forge/)**
 
-Six exhibits:
+Six exhibits and a Challenge:
 
 1. **Anatomy** — color-annotated bcrypt output (version/cost/salt/hash), plus a "Why bcrypt is slow" panel that **executes the real Eksblowfish key schedule** at a cost you pick: the grid and round counter are driven by rounds that genuinely completed, so raising the cost by one doubles the round count. Plus an interactive **bcryptjs 3.0.3 72-byte-limit** demo where two long passwords that share a 72-byte prefix cross-verify.
 2. **Hash Generator** — live cost slider with real timing.
@@ -27,7 +27,7 @@ Six exhibits:
 4. **Verify** — compares an early-exit classroom JavaScript loop with a full scan. The measured mode reports browser-local sample means, and the simulated mode illustrates the shapes. Neither mode measures bcrypt verification or establishes an end-to-end timing guarantee.
 5. **Alternatives** — algorithm comparison table (bcrypt vs Argon2id vs scrypt vs PBKDF2 vs MD5) with inline definitions for terms like *timing oracle* and *PRF*.
 6. **Attack Demo** — plaintext vs unsalted MD5 vs bcrypt, attacked for real. The MD5 scenario builds an **actual precomputed lookup table** (MD5 of every word in the bundled common-password list) and recovers accounts by lookup — an account whose password is not in the list genuinely survives. The bcrypt scenario runs an **actual dictionary attack**: every guess is a real `bcrypt.compare` against a real stored hash, and the panel reports the attempts that executed and the rate measured. A **cost-downgrade selector** re-hashes the database at cost 4, 8, or 12 and reruns the identical attack, so the cost factor is the only variable — at cost 4 the list finishes in seconds and the weak accounts fall; at cost 12 the same attack barely starts. alice/eve share a password so salting's effect is visible at a glance.
-7. **Challenge** — write a Python recovery program and measure exact finite-dictionary predictions against fresh MD5 and bcrypt records.
+7. **Challenge** — write a Python program that recovers the password behind a fresh MD5 or bcrypt record, and measure how many words of a 229-word list a fixed budget of work units lets it try.
 
 A rainbow table would store only chain endpoints and trade memory for lookup time; this exhibit stores every pair, which is the simplest precomputation and enough to make the point about salts.
 
@@ -108,14 +108,25 @@ Your site will be published at:
 
 Students write `def recover(oracle) -> bytes:` in Python using the shared Crypto
 Lab panel and dedicated Worker runner pinned at an immutable release. Each game
-leaks a fresh record for a password drawn uniformly from the lab's 229-word
-classroom list. The 1,000-unit comparison is an explicit model: MD5 costs one
-unit, bcrypt cost 4 costs 16, and bcrypt cost 8 costs 256. It is not a portable
-wall-clock equivalence.
+picks one password at random from the lab's 229-word list (every word equally
+likely) and gives the program its fresh record. `oracle.info(None)` is free and
+returns the record, scheme, charge per guess, budget and word list;
+`oracle.hash(word)` hashes one word exactly like the record. The program wins a
+game when the bytes it returns, hashed again, give exactly the record.
 
-- **Unsalted MD5:** the dictionary cracks every record.
-- **bcrypt, cost 4:** the same program covers 62 words, so 62/229 ≈ 27.1%.
-- **bcrypt, cost 8 (control):** 3 words, so 3/229 ≈ 1.3%.
+The 1,000-unit budget is an explicit model of the attacker's computing time:
+one `oracle.hash` call costs 1 unit for MD5, 16 for bcrypt cost 4 and 256 for
+bcrypt cost 8, and a call that would go over the budget ends the game with an
+error. It is not a portable wall-clock equivalence. The budget counts only
+`oracle.hash` calls: a program that hashes words by itself steps outside the
+model, so the predictions below are for a program that hashes only through the
+oracle.
+
+- **Unsalted MD5:** all 229 words fit, so the ordered search always succeeds.
+- **bcrypt, cost 4:** the same program can try 62 words, so 62/229 ≈ 27.1%.
+- **bcrypt, cost 8:** 3 words, so 3/229 ≈ 1.3%.
+- **Without the idea** (return the first word without hashing): 1/229 in every
+  construction.
 
 The game, predictions and Tier A mutation evidence are described in
 [docs/attack-challenge.md](docs/attack-challenge.md).
