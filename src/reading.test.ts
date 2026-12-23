@@ -14,7 +14,9 @@ const generated = page.slice(page.indexOf(START), page.indexOf(END));
 const exhibitIds: Readonly<Record<string, string>> = {
   'Anatomy and key schedule': 'panel-1',
   'Local benchmark': 'panel-3',
+  'Verify timing': 'panel-4',
   'Password-hashing context': 'panel-5',
+  'Attack demo': 'panel-6',
   Challenge: 'challenge',
 };
 const exhibitName = new RegExp(`(?:${Object.keys(exhibitIds).join('|')})(?=: )`, 'gu');
@@ -24,6 +26,9 @@ const markerOf = (record: (typeof READING_LIST)[number]): string => (record.doi 
 describe('Further reading data', () => {
   it('pins the reviewed DOI and official-source set in rendered order', () => {
     expect(READING_LIST.flatMap((record) => record.doi ? [record.doi] : [])).toEqual([
+      '10.1145/1455526.1455530',
+      '10.1145/359168.359172',
+      '10.1007/978-3-540-45146-4_36',
       '10.48550/arXiv.2101.10374',
     ]);
     expect(READING_LIST.flatMap((record) => record.officialSource ? [record.officialSource] : [])).toEqual([

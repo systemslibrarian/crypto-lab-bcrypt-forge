@@ -1,6 +1,6 @@
 {
   "checkedUtc": "2026-12-11",
-  "scope": "One record for each DOI in src/reading.json. The facts are those the lab already recorded on 11 December 2026: the arXiv DOI resolved through DataCite after Crossref returned 404. Nothing was looked up again when the list moved to src/reading.json. The other four sources have no DOI and are cited by their official archives.",
+  "scope": "One record for each DOI in src/reading.json. The facts are those the lab already recorded on 11 December 2026: the arXiv DOI resolved through DataCite after Crossref returned 404. Nothing was looked up again when the list moved to src/reading.json. The other four sources have no DOI and are cited by their official archives. The three DOIs added on 23 December 2026 were checked against OpenAlex (title, year, authors, venue and abstract where OpenAlex has one); each record names its OpenAlex URL in metadataSource.",
   "records": [
     {
       "doi": "10.48550/arXiv.2101.10374",
@@ -15,6 +15,51 @@
       "citation": "Wenjie Bai and Jeremiah Blocki, “DAHash: Distribution Aware Tuning of Password Hashing Costs,” arXiv, 2021.",
       "metadataSource": "DataCite",
       "checkedUtc": "2026-12-11"
+    },
+    {
+      "doi": "10.1145/1455526.1455530",
+      "title": "Opportunities and Limits of Remote Timing Attacks",
+      "authors": [
+        "Scott A. Crosby",
+        "Dan S. Wallach",
+        "Rudolf H. Riedi"
+      ],
+      "year": 2009,
+      "venue": "ACM Transactions on Information and System Security",
+      "publisher": "Association for Computing Machinery",
+      "catalogId": "CL12008",
+      "citation": "Scott A. Crosby, Dan S. Wallach and Rudolf H. Riedi, “Opportunities and Limits of Remote Timing Attacks,” ACM Transactions on Information and System Security, vol. 12, no. 3, 2009, pp. 1–29.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/1455526.1455530",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1145/359168.359172",
+      "title": "Password security: a case history",
+      "authors": [
+        "Robert Morris",
+        "Ken Thompson"
+      ],
+      "year": 1979,
+      "venue": "Communications of the ACM",
+      "publisher": "Association for Computing Machinery",
+      "catalogId": "CL18643",
+      "citation": "Robert Morris and Ken Thompson, “Password Security: A Case History,” Communications of the ACM, vol. 22, no. 11, 1979, pp. 594–597.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/359168.359172",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/978-3-540-45146-4_36",
+      "title": "Making a Faster Cryptanalytic Time-Memory Trade-Off",
+      "authors": [
+        "Philippe Oechslin"
+      ],
+      "year": 2003,
+      "venue": "Advances in Cryptology – CRYPTO 2003 (Lecture Notes in Computer Science)",
+      "publisher": "Springer Science+Business Media",
+      "catalogId": "CL16193",
+      "citation": "Philippe Oechslin, “Making a Faster Cryptanalytic Time-Memory Trade-Off,” Advances in Cryptology – CRYPTO 2003, Springer, 2003, pp. 617–630.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-540-45146-4_36",
+      "checkedUtc": "2026-12-23"
     }
   ]
 }

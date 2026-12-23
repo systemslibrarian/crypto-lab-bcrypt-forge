@@ -60,4 +60,7 @@ every construction.
 - George Hatzivasilis, Ioannis Papaefstathiou and Charalampos Manifavas, “Password Hashing Competition - Survey and Benchmark,” IACR Cryptology ePrint Archive, Report 2015/265, 2015; official ePrint (no DOI): https://eprint.iacr.org/2015/265
 - Donghoon Chang, Arpan Jati, Sweta Mishra and Somitra Kumar Sanadhya, “Performance Analysis of Some Password Hashing Schemes,” IACR Cryptology ePrint Archive, Report 2015/139, 2015; official ePrint (no DOI): https://eprint.iacr.org/2015/139
 - Wenjie Bai and Jeremiah Blocki, “DAHash: Distribution Aware Tuning of Password Hashing Costs,” arXiv, 2021; doi:10.48550/arXiv.2101.10374 — https://doi.org/10.48550/arXiv.2101.10374
+- Scott A. Crosby, Dan S. Wallach and Rudolf H. Riedi, “Opportunities and Limits of Remote Timing Attacks,” ACM Transactions on Information and System Security, vol. 12, no. 3, 2009, pp. 1–29; doi:10.1145/1455526.1455530 — https://doi.org/10.1145/1455526.1455530
+- Robert Morris and Ken Thompson, “Password Security: A Case History,” Communications of the ACM, vol. 22, no. 11, 1979, pp. 594–597; doi:10.1145/359168.359172 — https://doi.org/10.1145/359168.359172
+- Philippe Oechslin, “Making a Faster Cryptanalytic Time-Memory Trade-Off,” Advances in Cryptology – CRYPTO 2003, Springer, 2003, pp. 617–630; doi:10.1007/978-3-540-45146-4_36 — https://doi.org/10.1007/978-3-540-45146-4_36
 - Jos Wetzels, “Open Sesame: The Password Hashing Competition and Argon2,” IACR Cryptology ePrint Archive, Report 2016/104, 2016; official ePrint (no DOI): https://eprint.iacr.org/2016/104

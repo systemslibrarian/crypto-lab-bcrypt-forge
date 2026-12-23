@@ -33,6 +33,14 @@
     "note": "Local benchmark: The benchmark setup and methodology make the hardware, compiler, memory and repetition assumptions explicit."
   },
   {
+    "label": "Remote timing measurement",
+    "citation": "Scott A. Crosby, Dan S. Wallach and Rudolf H. Riedi, “Opportunities and Limits of Remote Timing Attacks,” ACM Transactions on Information and System Security, vol. 12, no. 3, 2009, pp. 1–29.",
+    "doi": "10.1145/1455526.1455530",
+    "catalogId": "CL12008",
+    "checkedUtc": "2026-12-23",
+    "note": "Verify timing: Measures how finely an attacker can time a server’s responses through network jitter, to 15–100 microseconds across the Internet and as good as 100 nanoseconds on a local network, and concludes that security-related server code must avoid timing leaks at that accuracy, the kind of leak this exhibit’s early-exit comparison shows."
+  },
+  {
     "label": "Password-hashing context",
     "citation": "Jos Wetzels, “Open Sesame: The Password Hashing Competition and Argon2,” IACR Cryptology ePrint Archive, Report 2016/104, 2016.",
     "doi": null,
@@ -42,6 +50,22 @@
     "catalogId": "CL256",
     "checkedUtc": "2026-12-11",
     "note": "Password-hashing context: The abstract and introduction place bcrypt in the memory-hard password-hashing and dedicated-hardware context without turning this lab into a policy ranking."
+  },
+  {
+    "label": "Password security case history",
+    "citation": "Robert Morris and Ken Thompson, “Password Security: A Case History,” Communications of the ACM, vol. 22, no. 11, 1979, pp. 594–597.",
+    "doi": "10.1145/359168.359172",
+    "catalogId": "CL18643",
+    "checkedUtc": "2026-12-23",
+    "note": "Attack demo: The design history of the password scheme of a remotely accessed time-sharing system, reshaped to counter observed attempts to penetrate it and ending in a compromise between security and ease of use, the same trade the cost selector makes between fast logins and slow guessing."
+  },
+  {
+    "label": "Time-memory trade-off tables",
+    "citation": "Philippe Oechslin, “Making a Faster Cryptanalytic Time-Memory Trade-Off,” Advances in Cryptology – CRYPTO 2003, Springer, 2003, pp. 617–630.",
+    "doi": "10.1007/978-3-540-45146-4_36",
+    "catalogId": "CL16193",
+    "checkedUtc": "2026-12-23",
+    "note": "Attack demo: Presents a faster cryptanalytic time-memory trade-off, a precomputation that trades memory for lookup time like the one Scenario B contrasts with its full lookup table, and which a per-user salt keeps from being reused across records."
   },
   {
     "label": "Challenge distribution model",
