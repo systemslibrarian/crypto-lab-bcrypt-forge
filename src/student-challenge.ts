@@ -123,7 +123,7 @@ export function mountCrackChallenge(host: HTMLElement): void {
   mountStudentWorkspace(panel, {
     exercises: crackExercises,
     kind: 'Recover',
-    level: 'Beginner',
+    level: 'Intermediate',
     heading: 'Challenge',
     kicker: 'STUDENT-WRITTEN PYTHON',
     goal: 'Write a Python program that finds the password behind a stolen password record. Then measure how the bcrypt cost changes how much of a fixed word list you can try with the same budget.',
